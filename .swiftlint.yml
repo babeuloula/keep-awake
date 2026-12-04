@@ -14,6 +14,7 @@ disabled_rules:
   - trailing_comma
   - opening_brace
   - line_length
+  - sorted_imports
 
 opt_in_rules:
   - empty_count
@@ -21,7 +22,6 @@ opt_in_rules:
   - first_where
   - force_unwrapping
   - implicitly_unwrapped_optional
-  - sorted_imports
   - private_over_fileprivate
   - redundant_nil_coalescing
   - fatal_error_message

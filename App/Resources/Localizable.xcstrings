@@ -1,12 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "KeepAwake" : {
+    "Awake" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeepAwake"
+            "value" : "Éveillé"
+          }
+        }
+      }
+    },
+    "KeepAwake: awake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake : éveillé"
+          }
+        }
+      }
+    },
+    "KeepAwake: normal sleep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake : veille normale"
+          }
+        }
+      }
+    },
+    "Normal sleep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veille normale"
           }
         }
       }
@@ -21,8 +51,25 @@
         }
       }
     },
-    "Untranslated probe" : {
-
+    "Turn Off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver"
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
