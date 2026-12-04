@@ -48,3 +48,14 @@ jobs:
         run: make build CONFIG=Release
       - name: Vérification du paquet
         run: scripts/verify-app.sh build/DerivedData/Build/Products/Release/KeepAwake.app
+
+  localization:
+    name: Localisation
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: brew install xcodegen
+      - name: Chaînes traduites en français
+        run: make l10n-check
