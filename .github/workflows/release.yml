@@ -2,9 +2,16 @@ name: Release
 
 # Pousser un tag vX.Y.Z (ou vX.Y.Z-suffixe pour une préversion) publie une release GitHub
 # avec l'archive universelle signée ad hoc et sa somme SHA-256.
+# Lancé à la main (workflow_dispatch), il construit l'archive sans rien publier : répétition à blanc.
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à construire (X.Y.Z), sans publication"
+        required: true
+        default: "0.0.0-dryrun"
 
 concurrency:
   group: release-${{ github.ref }}
@@ -30,10 +37,16 @@ jobs:
 
       - name: Version
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            version="$INPUT_VERSION"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Tag invalide : $GITHUB_REF_NAME (attendu : vX.Y.Z ou vX.Y.Z-suffixe)"
+            echo "::error::Version invalide : $version (attendu : X.Y.Z ou X.Y.Z-suffixe)"
             exit 1
           fi
           # Tant que l'app n'est pas en 1.0.0, ou si la version a un suffixe, c'est une préversion.
@@ -66,7 +79,18 @@ jobs:
           SHA-256 : \`$sha256\`
           NOTES
 
+      - name: Archive de la répétition à blanc
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeepAwake-${{ steps.version.outputs.version }}
+          path: |
+            build/release/KeepAwake-*.zip
+            build/release/KeepAwake-*.zip.sha256
+            build/release/notes.md
+
       - name: Release GitHub
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}

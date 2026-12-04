@@ -37,3 +37,8 @@ make release-zip VERSION=0.1.0
 
 Ad hoc, sans compte Apple Developer : voir [ADR 0003](decisions/0003-ad-hoc-signing-and-gatekeeper.md).
 Le tap Homebrew (cask) viendra plus tard (Epic 8).
+
+## Répétition à blanc
+
+*Actions → Release → Run workflow* avec une version (par défaut `0.0.0-dryrun`) : même chaîne (CI, packaging,
+notes), sans tag ni release ; l'archive est disponible en artefact du workflow.
