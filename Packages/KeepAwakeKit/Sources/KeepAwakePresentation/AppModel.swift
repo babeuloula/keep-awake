@@ -113,6 +113,20 @@ public final class AppModel {
         stopObserving()
     }
 
+    #if DEBUG
+        // MARK: - Menu développeur (jamais compilé en release, KA-28)
+
+        /// Démarre une session de 10 secondes pour tester la fin de minuteur sans attendre.
+        public func debugStartShortTimer() async {
+            await start(.timed(.seconds(10)))
+        }
+
+        /// Arrête la session comme le ferait un garde-fou (batterie faible, verrouillage…), notifications comprises.
+        public func debugSimulateStop(_ reason: StopReason) async {
+            await session.stop(reason)
+        }
+    #endif
+
     private func start(_ mode: SessionMode) async {
         do {
             try await session.start(mode)
