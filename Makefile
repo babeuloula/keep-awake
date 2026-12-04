@@ -5,7 +5,7 @@ SCHEME       := KeepAwake
 DERIVED_DATA := build/DerivedData
 CONFIG       ?= Release
 
-.PHONY: bootstrap project build test lint format l10n-check arch-check release-zip clean
+.PHONY: bootstrap project build test coverage lint format l10n-check arch-check release-zip clean
 
 bootstrap: ## Installe les outils de build via Homebrew
 	brew install xcodegen swiftlint
@@ -19,6 +19,10 @@ build: project ## Compile l'app (binaire universel en Release)
 
 test: ## Lance les tests du package KeepAwakeKit
 	swift test --package-path Packages/KeepAwakeKit
+
+coverage: ## Tests avec couverture, échoue si KeepAwakeCore est sous 90 %
+	swift test --package-path Packages/KeepAwakeKit --enable-code-coverage
+	scripts/check-core-coverage.py "$$(swift test --package-path Packages/KeepAwakeKit --show-codecov-path)" 90
 
 lint: ## SwiftLint + swift-format en mode strict
 	swiftlint lint --strict --quiet
