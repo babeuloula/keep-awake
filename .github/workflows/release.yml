@@ -1,0 +1,108 @@
+name: Release
+
+# Pousser un tag vX.Y.Z (ou vX.Y.Z-suffixe pour une préversion) publie une release GitHub
+# avec l'archive universelle signée ad hoc et sa somme SHA-256.
+# Lancé à la main (workflow_dispatch), il construit l'archive sans rien publier : répétition à blanc.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à construire (X.Y.Z), sans publication"
+        required: true
+        default: "0.0.0-dryrun"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Publication
+    needs: ci
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            version="$INPUT_VERSION"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Version invalide : $version (attendu : X.Y.Z ou X.Y.Z-suffixe)"
+            exit 1
+          fi
+          # Tant que l'app n'est pas en 1.0.0, ou si la version a un suffixe, c'est une préversion.
+          if [[ "$version" == *-* || "$version" == 0.* ]]; then prerelease=true; else prerelease=false; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: Outils
+        run: brew install xcodegen
+
+      - name: Archive universelle signée ad hoc
+        run: scripts/package-release.sh "${{ steps.version.outputs.version }}"
+
+      - name: Notes de version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sha256="$(cut -d ' ' -f 1 "build/release/KeepAwake-$VERSION.zip.sha256")"
+          cat > build/release/notes.md <<NOTES
+          ## Installation
+
+          1. Télécharger \`KeepAwake-$VERSION.zip\`, le décompresser et glisser **KeepAwake.app** dans \`/Applications\`.
+          2. L'app est signée *ad hoc* (pas de notarisation Apple) : au premier lancement, autoriser l'ouverture dans
+             **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**, ou lancer
+             \`xattr -dr com.apple.quarantine /Applications/KeepAwake.app\`.
+          3. Ajouter la commande : **Centre de contrôle → Modifier les commandes → KeepAwake**.
+
+          Nécessite macOS 26 Tahoe ou plus récent (Apple Silicon et Intel).
+
+          SHA-256 : \`$sha256\`
+          NOTES
+
+      - name: Archive de la répétition à blanc
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeepAwake-${{ steps.version.outputs.version }}
+          path: |
+            build/release/KeepAwake-*.zip
+            build/release/KeepAwake-*.zip.sha256
+            build/release/notes.md
+
+      - name: Release GitHub
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          flags=()
+          [[ "$PRERELEASE" == "true" ]] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" \
+            "build/release/KeepAwake-$VERSION.zip" \
+            "build/release/KeepAwake-$VERSION.zip.sha256" \
+            --title "KeepAwake $VERSION" \
+            --notes-file build/release/notes.md \
+            --generate-notes \
+            --verify-tag \
+            "${flags[@]}"
