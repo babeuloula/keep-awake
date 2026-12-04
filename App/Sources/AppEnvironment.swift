@@ -8,6 +8,8 @@ import WidgetKit
 @MainActor
 final class AppEnvironment {
     let model: AppModel
+    /// Vrai une fois `start()` appelé : une instance en double quitte sans jamais démarrer.
+    private(set) var isStarted = false
     private let session: KeepAwakeSession
     private let wakeMonitor = WorkspaceWakeMonitor()
     private var requestObservers: [DarwinNotificationObserver] = []
@@ -24,6 +26,7 @@ final class AppEnvironment {
 
     /// Démarre le suivi de la session, du réveil et des demandes de la commande.
     func start() async {
+        isStarted = true
         await model.start()
         await session.observeWakes(from: wakeMonitor)
         observeControlRequests()
