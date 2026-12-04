@@ -23,7 +23,10 @@ final class AppEnvironment {
         model = AppModel(session: session, clock: clock, controlReloader: WidgetControlReloader())
         guardian = SessionGuardian(
             session: session,
-            guards: [LowBatteryGuard(monitor: IOKitPowerSourceMonitor(), settingsStore: settingsStore)]
+            guards: [
+                LowBatteryGuard(monitor: IOKitPowerSourceMonitor(), settingsStore: settingsStore),
+                SessionLockGuard(monitor: DistributedLockMonitor(), settingsStore: settingsStore),
+            ]
         )
     }
 
