@@ -10,10 +10,16 @@ import Foundation
 ///
 /// Le blocage de la veille (``SleepPreventer``) est activé à l'entrée dans l'état actif et relâché à la
 /// sortie, une seule fois chacun : remplacer une session ne le touche pas.
+///
+/// Une session minutée s'arrête d'elle-même à l'échéance avec ``StopReason/timerExpired`` (spec §3.2).
+/// Remplacer ou arrêter la session annule le minuteur en cours.
 public actor KeepAwakeSession {
     private let sleepPreventer: any SleepPreventer
     private let clock: any WallClock
     private var subscribers: [UUID: AsyncStream<SessionState>.Continuation] = [:]
+    private var timerTask: Task<Void, Never>?
+    /// Incrémenté à chaque démarrage : un minuteur d'une session remplacée ne peut pas arrêter la suivante.
+    private var generation = 0
 
     /// État courant.
     public private(set) var state: SessionState = .initial
@@ -32,12 +38,15 @@ public actor KeepAwakeSession {
         if !state.isActive {
             try sleepPreventer.activate()
         }
-        update(.active(ActiveSession(mode: mode, startedAt: clock.now())))
+        let session = ActiveSession(mode: mode, startedAt: clock.now())
+        update(.active(session))
+        scheduleTimer(for: session)
     }
 
     /// Arrête la session en cours. Sans effet si aucune session n'est active.
     public func stop(_ reason: StopReason) {
         guard state.isActive else { return }
+        cancelTimer()
         sleepPreventer.release()
         update(.inactive(lastStopReason: reason))
     }
@@ -52,6 +61,31 @@ public actor KeepAwakeSession {
         }
         continuation.yield(state)
         return stream
+    }
+
+    private func scheduleTimer(for session: ActiveSession) {
+        cancelTimer()
+        generation += 1
+        guard let endsAt = session.endsAt else { return }
+        let expectedGeneration = generation
+        timerTask = Task { [clock] in
+            do {
+                try await clock.sleep(until: endsAt)
+            } catch {
+                return  // Annulé : la session a été remplacée ou arrêtée.
+            }
+            self.timerExpired(generation: expectedGeneration)
+        }
+    }
+
+    private func cancelTimer() {
+        timerTask?.cancel()
+        timerTask = nil
+    }
+
+    private func timerExpired(generation expectedGeneration: Int) {
+        guard expectedGeneration == generation else { return }
+        stop(.timerExpired)
     }
 
     private func update(_ newState: SessionState) {

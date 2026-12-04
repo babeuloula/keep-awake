@@ -6,9 +6,12 @@
 | --- | --- | --- |
 | Lint et formatage | `make lint` | Lint |
 | Architecture : `KeepAwakeCore` n'importe que Foundation | `make arch-check` | Lint |
-| Tests unitaires et d'intégration (Swift Testing) | `make test` | Tests |
+| Tests unitaires et d'intégration (Swift Testing), couverture du cœur ≥ 90 % | `make coverage` | Tests |
 | Traductions FR complètes | `make l10n-check` | Localisation |
 | Build Release universel + vérification du paquet | `make build` puis `scripts/verify-app.sh` | Build universel |
+
+Les tests du cœur utilisent `KeepAwakeTestSupport` : `TestClock` (le temps n'avance qu'avec `advance(by:)`)
+et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` avec ses scénarios, etc.).
 
 ## Recette manuelle avant release
 
