@@ -58,3 +58,15 @@ public protocol SettingsStore: Sendable {
     /// Enregistre les réglages.
     func save(_ settings: UserSettings)
 }
+
+/// Port qui demande au Centre de contrôle de relire l'état de la commande.
+public protocol ControlReloader: Sendable {
+    /// Recharge la commande « Rester éveillé ».
+    func reloadControl()
+}
+
+/// Port qui transmet une demande de la commande à l'app agent en cours d'exécution.
+public protocol ControlRequestSender: Sendable {
+    /// Envoie la demande.
+    func send(_ request: ControlRequest)
+}

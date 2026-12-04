@@ -18,18 +18,15 @@ public final class AppModel {
 
     @ObservationIgnored private let session: KeepAwakeSession
     @ObservationIgnored private let clock: any WallClock
-    @ObservationIgnored private let onStateChange: @MainActor (SessionState) -> Void
+    @ObservationIgnored private let controlReloader: any ControlReloader
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
 
-    /// Crée le modèle. `onStateChange` est appelé à chaque changement d'état (rechargement de la commande).
-    public init(
-        session: KeepAwakeSession,
-        clock: any WallClock,
-        onStateChange: @escaping @MainActor (SessionState) -> Void = { _ in }
-    ) {
+    /// Crée le modèle. La commande du Centre de contrôle est rechargée à chaque changement d'état, quelle
+    /// qu'en soit l'origine (menu, commande, minuteur, garde-fou, fermeture).
+    public init(session: KeepAwakeSession, clock: any WallClock, controlReloader: any ControlReloader) {
         self.session = session
         self.clock = clock
-        self.onStateChange = onStateChange
+        self.controlReloader = controlReloader
         self.now = clock.now()
     }
 
@@ -129,6 +126,6 @@ public final class AppModel {
         now = clock.now()
         guard newState != state else { return }
         state = newState
-        onStateChange(newState)
+        controlReloader.reloadControl()
     }
 }

@@ -61,6 +61,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.utilities
         LSUIElement: true
+        CFBundleURLTypes:
+          - CFBundleURLName: fr.babeuloula.keepawake
+            CFBundleURLSchemes: [keepawake]
         NSHumanReadableCopyright: "© Babeuloula"
     entitlements:
       path: App/KeepAwake.entitlements

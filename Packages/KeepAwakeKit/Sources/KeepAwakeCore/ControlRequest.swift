@@ -15,6 +15,19 @@ public enum ControlRequest: String, CaseIterable, Sendable {
         self = isOn ? .activate : .deactivate
     }
 
+    /// Reconnaît une demande dans une URL `keepawake://activate` ou `keepawake://deactivate`.
+    public init?(url: URL) {
+        guard url.scheme == AppIdentifiers.urlScheme, let host = url.host(), let request = Self(rawValue: host) else {
+            return nil
+        }
+        self = request
+    }
+
+    /// URL qui lance l'app agent avec cette demande (quand elle ne tourne pas encore).
+    public var url: URL? {
+        URL(string: "\(AppIdentifiers.urlScheme)://\(rawValue)")
+    }
+
     /// Nom de la notification Darwin qui porte la demande.
     public var notificationName: String {
         "\(AppIdentifiers.appBundle).request.\(rawValue)"

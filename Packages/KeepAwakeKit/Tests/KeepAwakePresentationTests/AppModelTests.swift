@@ -12,12 +12,11 @@ struct AppModelTests {
     private let clock = TestClock(now: Date(timeIntervalSinceReferenceDate: 10_000))
     private let session: KeepAwakeSession
     private let model: AppModel
-    private let changes = StateRecorder()
+    private let reloader = FakeControlReloader()
 
     init() {
         session = KeepAwakeSession(sleepPreventer: preventer, clock: clock)
-        let recorder = changes
-        model = AppModel(session: session, clock: clock) { recorder.states.append($0) }
+        model = AppModel(session: session, clock: clock, controlReloader: reloader)
     }
 
     /// Attend que le modèle ait reçu l'état courant de la session.
@@ -120,14 +119,15 @@ struct AppModelTests {
         #expect(!model.activationFailed)
     }
 
-    @Test("Chaque changement d'état est signalé (rechargement de la commande)")
-    func stateChangeCallback() async {
+    @Test("Chaque changement d'état recharge la commande")
+    func reloadOnStateChange() async {
         await model.start()
         await model.turnOn()
         await settle()
+        #expect(reloader.reloadCount == 1)
         await model.turnOff()
         await settle()
-        #expect(changes.states.map(\.isActive) == [true, false])
+        #expect(reloader.reloadCount == 2)
     }
 
     @Test("Demandes de la commande : activer = illimité, sans remplacer une session minutée")
@@ -143,10 +143,4 @@ struct AppModelTests {
         await model.handle(.deactivate)
         #expect(await session.state == .inactive(lastStopReason: .user))
     }
-}
-
-/// Enregistre les états signalés par le modèle.
-@MainActor
-final class StateRecorder {
-    var states: [SessionState] = []
 }
