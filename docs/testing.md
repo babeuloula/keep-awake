@@ -22,4 +22,8 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 - [ ] Activer la commande : `pmset -g assertions` liste deux assertions « KeepAwake ».
 - [ ] Désactiver la commande : les assertions disparaissent.
 - [ ] Quitter l'app pendant une session : les assertions disparaissent, la commande repasse à « off ».
+- [ ] Garde-fou verrouillage activé, session active : ⌃⌘Q (verrouiller l'écran) coupe la session ; le
+      déverrouillage ne la relance pas. Même chose avec le changement rapide d'utilisateur.
+- [ ] Session minutée, puis mise en veille manuelle (menu Pomme → Suspendre) au-delà de l'échéance : au réveil,
+      la session est arrêtée.
 - [ ] Interface en français et en anglais (changer la langue de l'app dans Réglages Système → Général → Langue et région).
