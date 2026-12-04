@@ -12,8 +12,15 @@ struct KeepAwakeApp: App {
         } label: {
             MenuBarLabel(model: appDelegate.environment.model)
                 .modifier(OpenSettingsOnRequest(opener: appDelegate.settingsOpener))
+                .modifier(ShowWelcomeAtLaunch(model: appDelegate.environment.onboardingModel))
         }
         .menuBarExtraStyle(.menu)
+
+        Window("Welcome to KeepAwake", id: WelcomeWindow.id) {
+            WelcomeView(model: appDelegate.environment.onboardingModel)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
 
         Settings {
             SettingsView(model: appDelegate.environment.settingsModel)

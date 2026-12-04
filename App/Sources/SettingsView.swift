@@ -5,8 +5,7 @@ import SwiftUI
 /// Fenêtre de réglages (spec §4) : un seul onglet, `Form` groupé natif.
 struct SettingsView: View {
     @Bindable var model: SettingsModel
-    /// Affiche à nouveau la fenêtre de bienvenue (KA-27).
-    var showWelcome: () -> Void = {}
+    @Environment(\.openWindow) private var openWindow
 
     private static let repositoryURL = URL(string: "https://github.com/babeuloula/keep-awake")
 
@@ -81,7 +80,7 @@ struct SettingsView: View {
                 if let url = Self.repositoryURL {
                     Link("GitHub repository", destination: url)
                 }
-                Button("Show Welcome Window…", action: showWelcome)
+                Button("Show Welcome Window…") { openWindow(id: WelcomeWindow.id) }
             }
         }
         .formStyle(.grouped)

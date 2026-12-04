@@ -1,12 +1,52 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "1. Open Control Center and choose Edit Controls.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Ouvrez le Centre de contrôle et choisissez Modifier les commandes."
+          }
+        }
+      }
+    },
+    "2. Search for KeepAwake and add “Stay Awake”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Cherchez KeepAwake et ajoutez « Rester éveillé »."
+          }
+        }
+      }
+    },
+    "3. You can also pin it to the menu bar.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Vous pouvez aussi l'épingler dans la barre des menus."
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "À propos"
+          }
+        }
+      }
+    },
+    "Add the control": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la commande"
           }
         }
       }
@@ -81,12 +121,32 @@
         }
       }
     },
+    "Get Started": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
+          }
+        }
+      }
+    },
     "GitHub repository": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Dépôt GitHub"
+          }
+        }
+      }
+    },
+    "KeepAwake keeps your Mac and display awake while a long task runs, without administrator rights.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KeepAwake garde le Mac et l'écran éveillés pendant une tâche longue, sans droits administrateur."
           }
         }
       }
@@ -127,6 +187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veille normale"
+          }
+        }
+      }
+    },
+    "Not listed? Right-click the desktop, choose Edit Widgets…, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle n'apparaît pas ? Faites un clic droit sur le bureau, choisissez Modifier les widgets…, puis réessayez."
           }
         }
       }
@@ -257,6 +327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "Welcome to KeepAwake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenue dans KeepAwake"
           }
         }
       }
