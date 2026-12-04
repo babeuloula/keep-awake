@@ -85,3 +85,22 @@ public protocol AgentLauncher: Sendable {
     /// - Throws: si le système refuse de lancer l'app.
     func launchAgent(with request: ControlRequest) async throws
 }
+
+/// État de l'élément de connexion de l'app.
+public enum LoginItemStatus: Sendable, Equatable {
+    /// L'app se lance à l'ouverture de session.
+    case enabled
+    /// Enregistrée, mais l'utilisateur doit l'autoriser dans Réglages Système → Éléments de connexion.
+    case requiresApproval
+    /// L'app ne se lance pas à l'ouverture de session (jamais activé, ou retiré par l'utilisateur).
+    case disabled
+}
+
+/// Port du lancement à l'ouverture de session.
+public protocol LoginItemManager: Sendable {
+    /// État actuel, relu auprès du système (l'utilisateur peut le changer dans Réglages Système).
+    var status: LoginItemStatus { get }
+
+    /// Active ou désactive le lancement à l'ouverture de session.
+    func setEnabled(_ enabled: Bool) throws
+}
