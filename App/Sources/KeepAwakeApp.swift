@@ -4,24 +4,18 @@ import SwiftUI
 /// (`LSUIElement`).
 @main
 struct KeepAwakeApp: App {
-    @State private var model = AppModel()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
         MenuBarExtra {
-            Text(model.isActive ? "Awake" : "Normal sleep")
-            Divider()
-            Button(model.isActive ? "Turn Off" : "Turn On") {
-                model.setActive(!model.isActive)
-            }
-            Divider()
-            Button("Quit KeepAwake") {
-                NSApplication.shared.terminate(nil)
-            }
-            .keyboardShortcut("q")
+            MenuContent(model: appDelegate.environment.model)
         } label: {
-            Image(systemName: model.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
-                .accessibilityLabel(model.isActive ? Text("KeepAwake: awake") : Text("KeepAwake: normal sleep"))
+            MenuBarLabel(model: appDelegate.environment.model)
         }
         .menuBarExtraStyle(.menu)
+
+        Settings {
+            SettingsView()
+        }
     }
 }
