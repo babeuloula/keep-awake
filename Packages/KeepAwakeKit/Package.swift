@@ -26,9 +26,20 @@ let package = Package(
             dependencies: ["KeepAwakeCore"],
             swiftSettings: strictSettings
         ),
+        // Horloge de test et fakes des ports, partagés par toutes les cibles de test.
+        .target(
+            name: "KeepAwakeTestSupport",
+            dependencies: ["KeepAwakeCore"],
+            swiftSettings: strictSettings
+        ),
+        .testTarget(
+            name: "KeepAwakeTestSupportTests",
+            dependencies: ["KeepAwakeTestSupport"],
+            swiftSettings: strictSettings
+        ),
         .testTarget(
             name: "KeepAwakeCoreTests",
-            dependencies: ["KeepAwakeCore"],
+            dependencies: ["KeepAwakeCore", "KeepAwakeTestSupport"],
             swiftSettings: strictSettings
         ),
         .testTarget(
