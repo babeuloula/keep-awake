@@ -18,6 +18,10 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 - [ ] Installer l'archive téléchargée depuis la release (donc avec quarantaine) dans `/Applications`.
 - [ ] Premier lancement : « Ouvrir quand même » dans Réglages Système → Confidentialité et sécurité.
 - [ ] L'icône apparaît dans la barre des menus, pas d'icône dans le Dock.
+- [ ] Relancer l'app déjà ouverte (Finder, Spotlight) ouvre la fenêtre de réglages au premier plan.
+- [ ] Lancer une seconde fois le binaire (`/Applications/KeepAwake.app/Contents/MacOS/KeepAwake`) : une seule
+      instance reste, ses réglages s'ouvrent.
+- [ ] Menu : « Activer », « Désactiver », « Activer pendant » (15 min → 4 h), temps restant au pluriel correct.
 - [ ] Centre de contrôle → Modifier les commandes → KeepAwake : la commande « Rester éveillé » s'ajoute.
 - [ ] Activer la commande : `pmset -g assertions` liste deux assertions « KeepAwake ».
 - [ ] Désactiver la commande : les assertions disparaissent.

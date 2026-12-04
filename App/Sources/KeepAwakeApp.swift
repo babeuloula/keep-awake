@@ -11,6 +11,7 @@ struct KeepAwakeApp: App {
             MenuContent(model: appDelegate.environment.model)
         } label: {
             MenuBarLabel(model: appDelegate.environment.model)
+                .modifier(OpenSettingsOnRequest(opener: appDelegate.settingsOpener))
         }
         .menuBarExtraStyle(.menu)
 
