@@ -5,6 +5,7 @@ options:
     macOS: "26.0"
   createIntermediateGroups: true
   developmentLanguage: en
+  # Langues gérées : anglais (développement) et français.
   groupSortPosition: top
 
 settings:
@@ -41,6 +42,7 @@ targets:
     platform: macOS
     sources:
       - path: App/Sources
+      - path: App/Resources
     dependencies:
       - package: KeepAwakeKit
         product: KeepAwakeCore
@@ -73,6 +75,7 @@ targets:
     platform: macOS
     sources:
       - path: ControlExtension/Sources
+      - path: ControlExtension/Resources
     dependencies:
       - package: KeepAwakeKit
         product: KeepAwakeCore

@@ -1,0 +1,29 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "KeepAwake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake"
+          }
+        }
+      }
+    },
+    "Quit KeepAwake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter KeepAwake"
+          }
+        }
+      }
+    },
+    "Untranslated probe" : {
+
+    }
+  },
+  "version" : "1.0"
+}
