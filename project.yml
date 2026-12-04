@@ -1,0 +1,111 @@
+name: KeepAwake
+options:
+  bundleIdPrefix: fr.babeuloula
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  groupSortPosition: top
+
+settings:
+  base:
+    MARKETING_VERSION: "0.0.0"
+    CURRENT_PROJECT_VERSION: "0"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    # Signature ad hoc : pas de compte Apple Developer payant (voir docs/decisions).
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+  configs:
+    Release:
+      ONLY_ACTIVE_ARCH: NO
+      ARCHS: "arm64 x86_64"
+      # Pas de get-task-allow dans les builds distribués.
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+
+packages:
+  KeepAwakeKit:
+    path: Packages/KeepAwakeKit
+
+targets:
+  KeepAwake:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+    dependencies:
+      - package: KeepAwakeKit
+        product: KeepAwakeCore
+      - package: KeepAwakeKit
+        product: KeepAwakeSystem
+      - target: KeepAwakeControl
+        embed: true
+        codeSign: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: KeepAwake
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSUIElement: true
+        NSHumanReadableCopyright: "© Babeuloula"
+    entitlements:
+      path: App/KeepAwake.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.babeuloula.keepawake
+        PRODUCT_NAME: KeepAwake
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ENABLE_PREVIEWS: YES
+
+  KeepAwakeControl:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: ControlExtension/Sources
+    dependencies:
+      - package: KeepAwakeKit
+        product: KeepAwakeCore
+      - package: KeepAwakeKit
+        product: KeepAwakeSystem
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: ControlExtension/Info.plist
+      properties:
+        CFBundleDisplayName: KeepAwake
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ControlExtension/KeepAwakeControl.entitlements
+      properties:
+        # Les extensions WidgetKit doivent être sandboxées.
+        com.apple.security.app-sandbox: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.babeuloula.keepawake.control
+        PRODUCT_NAME: KeepAwakeControl
+        SKIP_INSTALL: YES
+
+schemes:
+  KeepAwake:
+    build:
+      targets:
+        KeepAwake: all
+        KeepAwakeControl: all
+    run:
+      config: Debug
+    archive:
+      config: Release

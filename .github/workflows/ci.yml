@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: brew install swiftlint
+      - name: SwiftLint et swift-format
+        run: make lint
+
+  test:
+    name: Tests
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version de Xcode
+        run: xcodebuild -version
+      - name: Tests du package KeepAwakeKit
+        run: make test
+
+  build:
+    name: Build universel
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: brew install xcodegen
+      - name: Compilation Release (arm64 + x86_64)
+        run: make build CONFIG=Release
+      - name: Vérification du paquet
+        run: scripts/verify-app.sh build/DerivedData/Build/Products/Release/KeepAwake.app
