@@ -8,7 +8,8 @@ import WidgetKit
 /// Commande « Rester éveillé » du Centre de contrôle.
 ///
 /// L'extension ne vit que quelques instants : elle ne détient pas les assertions. Elle transmet la
-/// demande à l'app agent et lit l'état réel dans les assertions du système (ADR 0002).
+/// demande à l'app agent (en la lançant au besoin) et lit l'état réel dans les assertions du système
+/// (ADR 0002, 0006). Activé = session active, quel que soit son mode (spec §4).
 struct KeepAwakeControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: AppIdentifiers.controlKind, provider: KeepAwakeValueProvider()) { isOn in
@@ -39,12 +40,14 @@ struct SetKeepAwakeIntent: SetValueIntent {
     @Parameter(title: "Enabled")
     var value: Bool
 
+    /// On = session illimitée, off = arrêt par l'utilisateur. La décision est dans le cœur
+    /// (`ControlIntentHandler`) ; une erreur de lancement de l'agent laisse la commande à « off ».
     func perform() async throws -> some IntentResult {
-        let request = ControlRequest(isOn: value)
+        let handler = ControlIntentHandler(sender: DarwinControlRequestSender(), launcher: WorkspaceAgentLauncher())
+        let outcome = try await handler.handle(isOn: value)
         ControlLog.logger.info(
-            "perform() dans \(Bundle.main.bundleIdentifier ?? "?", privacy: .public) : \(request.rawValue, privacy: .public)"
+            "perform(\(value, privacy: .public)) dans \(Bundle.main.bundleIdentifier ?? "?", privacy: .public) : \(String(describing: outcome), privacy: .public)"
         )
-        DarwinNotificationCenter.post(request)
         return .result()
     }
 }
