@@ -256,3 +256,36 @@ public final class FakeAgentLauncher: AgentLauncher {
         }
     }
 }
+
+/// Faux élément de connexion : état modifiable, refus simulable.
+public final class FakeLoginItemManager: LoginItemManager {
+    private struct State {
+        var status: LoginItemStatus
+        var error: (any Error)?
+    }
+
+    private let state: Mutex<State>
+
+    /// Crée un élément de connexion dans l'état `status` ; `error` fait échouer les changements.
+    public init(status: LoginItemStatus = .disabled, error: (any Error)? = nil) {
+        state = Mutex(State(status: status, error: error))
+    }
+
+    /// État courant.
+    public var status: LoginItemStatus {
+        state.withLock { $0.status }
+    }
+
+    /// Simule un changement fait par l'utilisateur dans Réglages Système.
+    public func simulateSystemChange(to status: LoginItemStatus) {
+        state.withLock { $0.status = status }
+    }
+
+    /// Change l'état, ou lève l'erreur programmée.
+    public func setEnabled(_ enabled: Bool) throws {
+        try state.withLock { state in
+            if let error = state.error { throw error }
+            state.status = enabled ? .enabled : .disabled
+        }
+    }
+}
