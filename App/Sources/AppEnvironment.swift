@@ -8,6 +8,7 @@ import OSLog
 @MainActor
 final class AppEnvironment {
     let model: AppModel
+    let settingsModel: SettingsModel
     /// Vrai une fois `start()` appelé : une instance en double quitte sans jamais démarrer.
     private(set) var isStarted = false
     private let session: KeepAwakeSession
@@ -20,18 +21,26 @@ final class AppEnvironment {
 
     init() {
         let clock = SystemWallClock()
+        let powerMonitor = IOKitPowerSourceMonitor()
+        let notifier = UserNotificationNotifier()
         session = KeepAwakeSession(sleepPreventer: IOKitSleepPreventer(), clock: clock)
         model = AppModel(session: session, clock: clock, controlReloader: WidgetControlReloader())
         guardian = SessionGuardian(
             session: session,
             guards: [
-                LowBatteryGuard(monitor: IOKitPowerSourceMonitor(), settingsStore: settingsStore),
+                LowBatteryGuard(monitor: powerMonitor, settingsStore: settingsStore),
                 SessionLockGuard(monitor: DistributedLockMonitor(), settingsStore: settingsStore),
             ]
         )
+        settingsModel = SettingsModel(
+            store: settingsStore,
+            loginItems: SMAppServiceLoginItemManager(),
+            powerSource: powerMonitor,
+            notifier: notifier
+        )
         stopNotifier = SessionStopNotifier(
             session: session,
-            notifier: UserNotificationNotifier(),
+            notifier: notifier,
             settingsStore: settingsStore
         )
     }

@@ -37,4 +37,7 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
       déverrouillage ne la relance pas. Même chose avec le changement rapide d'utilisateur.
 - [ ] Session minutée, puis mise en veille manuelle (menu Pomme → Suspendre) au-delà de l'échéance : au réveil,
       la session est arrêtée.
+- [ ] Réglages : chaque interrupteur est conservé après relance de l'app ; navigation au clavier (Tab).
+- [ ] Lancement à la connexion activé, redémarrage : l'app est lancée. Retrait dans Réglages Système → Général →
+      Ouverture : l'interrupteur est désactivé à la réouverture des réglages.
 - [ ] Interface en français et en anglais (changer la langue de l'app dans Réglages Système → Général → Langue et région).

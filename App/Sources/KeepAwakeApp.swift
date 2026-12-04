@@ -16,7 +16,7 @@ struct KeepAwakeApp: App {
         .menuBarExtraStyle(.menu)
 
         Settings {
-            SettingsView()
+            SettingsView(model: appDelegate.environment.settingsModel)
         }
     }
 }
