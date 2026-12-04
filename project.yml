@@ -48,6 +48,8 @@ targets:
         product: KeepAwakeCore
       - package: KeepAwakeKit
         product: KeepAwakeSystem
+      - package: KeepAwakeKit
+        product: KeepAwakePresentation
       - target: KeepAwakeControl
         embed: true
         codeSign: true

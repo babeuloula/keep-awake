@@ -13,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "KeepAwakeCore", targets: ["KeepAwakeCore"]),
         .library(name: "KeepAwakeSystem", targets: ["KeepAwakeSystem"]),
+        .library(name: "KeepAwakePresentation", targets: ["KeepAwakePresentation"]),
     ],
     targets: [
         // Cœur métier en Swift pur : ne dépend que de Foundation (vérifié en CI).
@@ -25,6 +26,17 @@ let package = Package(
             name: "KeepAwakeSystem",
             dependencies: ["KeepAwakeCore"],
             resources: [.process("Resources")],
+            swiftSettings: strictSettings
+        ),
+        // Modèle de présentation de l'app (AppModel), testable sans SwiftUI : ne dépend que du cœur.
+        .target(
+            name: "KeepAwakePresentation",
+            dependencies: ["KeepAwakeCore"],
+            swiftSettings: strictSettings
+        ),
+        .testTarget(
+            name: "KeepAwakePresentationTests",
+            dependencies: ["KeepAwakePresentation", "KeepAwakeTestSupport"],
             swiftSettings: strictSettings
         ),
         // Horloge de test et fakes des ports, partagés par toutes les cibles de test.

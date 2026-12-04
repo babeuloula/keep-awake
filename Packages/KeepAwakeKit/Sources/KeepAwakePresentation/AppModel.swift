@@ -1,0 +1,134 @@
+import Foundation
+import KeepAwakeCore
+import Observation
+
+/// État de l'app exposé à l'interface. Ne connaît que le cœur : la session et l'horloge sont injectées.
+@MainActor
+@Observable
+public final class AppModel {
+    /// Intervalle de rafraîchissement de l'heure affichée (temps restant, arrondi à la minute).
+    public static let refreshInterval: Duration = .seconds(15)
+
+    /// Dernier état publié par la session.
+    public private(set) var state: SessionState = .initial
+    /// Heure utilisée pour l'affichage, rafraîchie toutes les ``refreshInterval``.
+    public private(set) var now: Date
+    /// Vrai si la dernière tentative d'activation a échoué (IOKit a refusé le blocage).
+    public private(set) var activationFailed = false
+
+    @ObservationIgnored private let session: KeepAwakeSession
+    @ObservationIgnored private let clock: any WallClock
+    @ObservationIgnored private let onStateChange: @MainActor (SessionState) -> Void
+    @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+
+    /// Crée le modèle. `onStateChange` est appelé à chaque changement d'état (rechargement de la commande).
+    public init(
+        session: KeepAwakeSession,
+        clock: any WallClock,
+        onStateChange: @escaping @MainActor (SessionState) -> Void = { _ in }
+    ) {
+        self.session = session
+        self.clock = clock
+        self.onStateChange = onStateChange
+        self.now = clock.now()
+    }
+
+    /// Commence à suivre la session et à rafraîchir l'heure affichée.
+    public func start() async {
+        guard tasks.isEmpty else { return }
+        let updates = await session.stateUpdates()
+        tasks.append(
+            Task { [weak self] in
+                for await state in updates {
+                    self?.apply(state)
+                }
+            })
+        tasks.append(
+            Task { [weak self, clock] in
+                while !Task.isCancelled {
+                    let next = clock.now().addingTimeInterval(Self.refreshInterval.timeInterval)
+                    do { try await clock.sleep(until: next) } catch { return }
+                    self?.now = clock.now()
+                }
+            })
+    }
+
+    /// Arrête le suivi de la session.
+    public func stopObserving() {
+        tasks.forEach { $0.cancel() }
+        tasks.removeAll()
+    }
+
+    // MARK: - Présentation
+
+    /// Indique si le Mac est maintenu éveillé.
+    public var isActive: Bool { state.isActive }
+
+    /// Ligne d'état du menu.
+    public var status: MenuStatus { MenuStatus(state: state, now: now) }
+
+    /// Icône de la barre des menus.
+    public var icon: MenuBarIcon { MenuBarIcon(state: state) }
+
+    /// Minuteurs proposés dans « Activer pendant ».
+    public var timerPresets: [TimerPreset] { TimerPreset.allCases }
+
+    // MARK: - Actions
+
+    /// « Activer » : session illimitée.
+    public func turnOn() async {
+        await start(.indefinite)
+    }
+
+    /// « Activer pendant » : session minutée, qui remplace la session en cours.
+    public func turnOn(for preset: TimerPreset) async {
+        await start(preset.mode)
+    }
+
+    /// « Désactiver ».
+    public func turnOff() async {
+        await session.stop(.user)
+    }
+
+    /// Applique une demande de la commande du Centre de contrôle : activer = session illimitée, sauf si une
+    /// session (éventuellement minutée) tourne déjà.
+    public func handle(_ request: ControlRequest) async {
+        switch request {
+        case .activate:
+            if await !session.state.isActive {
+                await turnOn()
+            }
+        case .deactivate:
+            await turnOff()
+        }
+    }
+
+    /// À appeler avant de quitter : arrête la session avec ``StopReason/appTerminating``.
+    ///
+    /// Attend que l'arrêt soit reçu par le flux d'états, seul à écrire ``state``, pour que la commande soit
+    /// rechargée avant la fin du processus.
+    public func prepareForTermination() async {
+        await session.stop(.appTerminating)
+        let finalState = await session.state
+        while !tasks.isEmpty, state != finalState {
+            await Task.yield()
+        }
+        stopObserving()
+    }
+
+    private func start(_ mode: SessionMode) async {
+        do {
+            try await session.start(mode)
+            activationFailed = false
+        } catch {
+            activationFailed = true
+        }
+    }
+
+    private func apply(_ newState: SessionState) {
+        now = clock.now()
+        guard newState != state else { return }
+        state = newState
+        onStateChange(newState)
+    }
+}
