@@ -46,6 +46,10 @@ public protocol WakeMonitor: Sendable {
 
 /// Port qui prévient l'utilisateur qu'une session s'est arrêtée sans action de sa part.
 public protocol Notifier: Sendable {
+    /// Demande l'autorisation d'envoyer des notifications si elle n'a jamais été demandée.
+    /// Un refus n'empêche pas l'app de fonctionner.
+    func requestAuthorizationIfNeeded() async
+
     /// Envoie la notification correspondant à `reason`.
     func notifySessionStopped(reason: StopReason) async
 }

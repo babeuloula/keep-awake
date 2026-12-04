@@ -140,6 +140,17 @@ public final class FakeWakeMonitor: WakeMonitor {
 /// Faux notificateur qui enregistre les notifications envoyées.
 public final class FakeNotifier: Notifier {
     private let sent = Mutex<[StopReason]>([])
+    private let authorizationRequests = Mutex(0)
+
+    /// Nombre de demandes d'autorisation.
+    public var authorizationRequestCount: Int {
+        authorizationRequests.withLock { $0 }
+    }
+
+    /// Enregistre la demande d'autorisation.
+    public func requestAuthorizationIfNeeded() async {
+        authorizationRequests.withLock { $0 += 1 }
+    }
 
     /// Crée un notificateur vide.
     public init() {}

@@ -13,6 +13,7 @@ final class AppEnvironment {
     private let session: KeepAwakeSession
     private let wakeMonitor = WorkspaceWakeMonitor()
     private let guardian: SessionGuardian
+    private let stopNotifier: SessionStopNotifier
     let settingsStore: any SettingsStore = UserDefaultsSettingsStore()
     private var requestObservers: [DarwinNotificationObserver] = []
     private let logger = Logger(subsystem: AppIdentifiers.appBundle, category: "AppEnvironment")
@@ -28,6 +29,11 @@ final class AppEnvironment {
                 SessionLockGuard(monitor: DistributedLockMonitor(), settingsStore: settingsStore),
             ]
         )
+        stopNotifier = SessionStopNotifier(
+            session: session,
+            notifier: UserNotificationNotifier(),
+            settingsStore: settingsStore
+        )
     }
 
     /// Démarre le suivi de la session, du réveil et des demandes de la commande.
@@ -36,6 +42,7 @@ final class AppEnvironment {
         await model.start()
         await session.observeWakes(from: wakeMonitor)
         await guardian.start()
+        await stopNotifier.start()
         observeControlRequests()
     }
 
