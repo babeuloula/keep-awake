@@ -5,7 +5,7 @@ SCHEME       := KeepAwake
 DERIVED_DATA := build/DerivedData
 CONFIG       ?= Release
 
-.PHONY: bootstrap project build test lint format l10n-check clean
+.PHONY: bootstrap project build test lint format l10n-check arch-check clean
 
 bootstrap: ## Installe les outils de build via Homebrew
 	brew install xcodegen swiftlint
@@ -31,6 +31,9 @@ l10n-check: project ## Vérifie que chaque chaîne est traduite en français
 	rm -rf build/l10n
 	xcodebuild -exportLocalizations -project $(PROJECT) -localizationPath build/l10n -exportLanguage fr -quiet
 	scripts/check-localizations.py build/l10n/*.xcloc/Localized\ Contents/*.xliff
+
+arch-check: ## Vérifie que KeepAwakeCore n'importe que Foundation
+	scripts/check-core-imports.sh
 
 clean:
 	rm -rf build Packages/KeepAwakeKit/.build $(PROJECT)
