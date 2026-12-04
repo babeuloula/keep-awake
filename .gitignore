@@ -1,0 +1,15 @@
+# Build
+build/
+DerivedData/
+.build/
+xcuserdata/
+
+# Le projet Xcode est généré par XcodeGen (project.yml), il n'est pas versionné.
+KeepAwake.xcodeproj/
+
+# SwiftPM
+Packages/KeepAwakeKit/.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store

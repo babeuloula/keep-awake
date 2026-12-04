@@ -1,0 +1,31 @@
+# Raccourcis de développement. Prérequis : Xcode 26+, XcodeGen et SwiftLint (`make bootstrap`).
+
+PROJECT      := KeepAwake.xcodeproj
+SCHEME       := KeepAwake
+DERIVED_DATA := build/DerivedData
+CONFIG       ?= Release
+
+.PHONY: bootstrap project build test lint format clean
+
+bootstrap: ## Installe les outils de build via Homebrew
+	brew install xcodegen swiftlint
+
+project: ## Génère KeepAwake.xcodeproj depuis project.yml
+	xcodegen generate
+
+build: project ## Compile l'app (binaire universel en Release)
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
+		-derivedDataPath $(DERIVED_DATA) -destination 'generic/platform=macOS' build
+
+test: ## Lance les tests du package KeepAwakeKit
+	swift test --package-path Packages/KeepAwakeKit
+
+lint: ## SwiftLint + swift-format en mode strict
+	swiftlint lint --strict --quiet
+	swift format lint --strict --recursive App ControlExtension Packages/KeepAwakeKit/Sources Packages/KeepAwakeKit/Tests Packages/KeepAwakeKit/Package.swift
+
+format: ## Reformate le code avec swift-format
+	swift format format --in-place --recursive App ControlExtension Packages/KeepAwakeKit/Sources Packages/KeepAwakeKit/Tests Packages/KeepAwakeKit/Package.swift
+
+clean:
+	rm -rf build Packages/KeepAwakeKit/.build $(PROJECT)
