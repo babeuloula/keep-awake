@@ -210,3 +210,38 @@ public final class FakeControlRequestSender: ControlRequestSender {
         requests.withLock { $0.append(request) }
     }
 }
+
+/// Faux lanceur d'agent : l'agent est lancé ou non, et le lancement peut échouer.
+public final class FakeAgentLauncher: AgentLauncher {
+    private struct State {
+        var isRunning: Bool
+        var launchError: (any Error)?
+        var launches: [ControlRequest] = []
+    }
+
+    private let state: Mutex<State>
+
+    /// Crée un lanceur dont l'agent tourne (`isRunning`) ou non ; `launchError` fait échouer le lancement.
+    public init(isRunning: Bool, launchError: (any Error)? = nil) {
+        state = Mutex(State(isRunning: isRunning, launchError: launchError))
+    }
+
+    /// Demandes avec lesquelles l'agent a été lancé.
+    public var launches: [ControlRequest] {
+        state.withLock { $0.launches }
+    }
+
+    /// Indique si l'agent tourne.
+    public func isAgentRunning() -> Bool {
+        state.withLock { $0.isRunning }
+    }
+
+    /// Enregistre le lancement, ou lève l'erreur programmée.
+    public func launchAgent(with request: ControlRequest) async throws {
+        try state.withLock { state in
+            if let error = state.launchError { throw error }
+            state.launches.append(request)
+            state.isRunning = true
+        }
+    }
+}
