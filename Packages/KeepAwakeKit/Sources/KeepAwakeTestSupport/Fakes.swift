@@ -1,0 +1,176 @@
+import Foundation
+import KeepAwakeCore
+import Synchronization
+
+/// Faux bloqueur de veille qui enregistre les appels reçus.
+public final class FakeSleepPreventer: SleepPreventer {
+    /// Appel reçu par le faux.
+    public enum Call: Equatable, Sendable {
+        /// `activate()`.
+        case activate
+        /// `release()`.
+        case release
+    }
+
+    private struct State {
+        var calls: [Call] = []
+        var isActive = false
+        var activationError: (any Error)?
+    }
+
+    private let state = Mutex(State())
+
+    /// Crée un faux bloqueur inactif.
+    public init() {}
+
+    /// Appels reçus, dans l'ordre.
+    public var calls: [Call] {
+        state.withLock { $0.calls }
+    }
+
+    /// Erreur à renvoyer au prochain `activate()`, pour simuler un refus d'IOKit.
+    public func failNextActivation(with error: any Error) {
+        state.withLock { $0.activationError = error }
+    }
+
+    /// Indique si le blocage est actif.
+    public var isActive: Bool {
+        state.withLock { $0.isActive }
+    }
+
+    /// Enregistre l'appel et active le blocage, sauf erreur programmée.
+    public func activate() throws {
+        try state.withLock { state in
+            state.calls.append(.activate)
+            if let error = state.activationError {
+                state.activationError = nil
+                throw error
+            }
+            state.isActive = true
+        }
+    }
+
+    /// Enregistre l'appel et relâche le blocage.
+    public func release() {
+        state.withLock { state in
+            state.calls.append(.release)
+            state.isActive = false
+        }
+    }
+}
+
+/// Fausse source d'alimentation, avec des scénarios nommés.
+public final class FakePowerSourceMonitor: PowerSourceMonitor {
+    private let current: Mutex<PowerSourceState>
+    private let source = EventSource<PowerSourceState>()
+
+    /// Crée une source d'alimentation dans l'état donné.
+    public init(_ state: PowerSourceState) {
+        current = Mutex(state)
+    }
+
+    /// Mac portable sur secteur, batterie pleine.
+    public static func onAC() -> FakePowerSourceMonitor { .init(.acPower(batteryLevel: 100)) }
+    /// Mac portable sur batterie à 50 %.
+    public static func onBatteryHalf() -> FakePowerSourceMonitor { .init(.battery(level: 50)) }
+    /// Mac sans batterie (iMac, Mac mini).
+    public static func noBattery() -> FakePowerSourceMonitor { .init(.noBattery) }
+
+    /// État actuel.
+    public func currentState() -> PowerSourceState {
+        current.withLock { $0 }
+    }
+
+    /// Flux des changements.
+    public func stateUpdates() -> AsyncStream<PowerSourceState> {
+        source.stream()
+    }
+
+    /// Change l'état et le publie aux abonnés.
+    public func simulate(_ state: PowerSourceState) {
+        current.withLock { $0 = state }
+        source.send(state)
+    }
+
+    /// Fait descendre la batterie (sur batterie) jusqu'à `level`, palier par palier.
+    public func simulateDischarge(from start: Int, to level: Int) {
+        for value in stride(from: start, through: level, by: -1) {
+            simulate(.battery(level: value))
+        }
+    }
+
+    /// Nombre d'abonnés au flux.
+    public var subscriberCount: Int { source.subscriberCount }
+}
+
+/// Faux moniteur de verrouillage.
+public final class FakeSessionLockMonitor: SessionLockMonitor {
+    private let source = EventSource<Void>()
+
+    /// Crée un moniteur sans événement.
+    public init() {}
+
+    /// Flux des verrouillages.
+    public func lockEvents() -> AsyncStream<Void> { source.stream() }
+
+    /// Simule un verrouillage de session.
+    public func simulateLock() { source.send(()) }
+
+    /// Nombre d'abonnés au flux.
+    public var subscriberCount: Int { source.subscriberCount }
+}
+
+/// Faux moniteur de réveil.
+public final class FakeWakeMonitor: WakeMonitor {
+    private let source = EventSource<Void>()
+
+    /// Crée un moniteur sans événement.
+    public init() {}
+
+    /// Flux des réveils.
+    public func wakeEvents() -> AsyncStream<Void> { source.stream() }
+
+    /// Simule un réveil du Mac.
+    public func simulateWake() { source.send(()) }
+
+    /// Nombre d'abonnés au flux.
+    public var subscriberCount: Int { source.subscriberCount }
+}
+
+/// Faux notificateur qui enregistre les notifications envoyées.
+public final class FakeNotifier: Notifier {
+    private let sent = Mutex<[StopReason]>([])
+
+    /// Crée un notificateur vide.
+    public init() {}
+
+    /// Raisons notifiées, dans l'ordre.
+    public var notifiedReasons: [StopReason] {
+        sent.withLock { $0 }
+    }
+
+    /// Enregistre la notification.
+    public func notifySessionStopped(reason: StopReason) async {
+        sent.withLock { $0.append(reason) }
+    }
+}
+
+/// Stockage des réglages en mémoire.
+public final class InMemorySettingsStore: SettingsStore {
+    private let settings: Mutex<UserSettings>
+
+    /// Crée un stockage contenant `settings`.
+    public init(_ settings: UserSettings = .defaults) {
+        self.settings = Mutex(settings)
+    }
+
+    /// Réglages enregistrés.
+    public func load() -> UserSettings {
+        settings.withLock { $0 }
+    }
+
+    /// Remplace les réglages enregistrés.
+    public func save(_ newSettings: UserSettings) {
+        settings.withLock { $0 = newSettings }
+    }
+}

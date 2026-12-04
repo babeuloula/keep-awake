@@ -1,0 +1,60 @@
+import Foundation
+
+/// Port de l'horloge : heure murale et attente jusqu'à une échéance.
+///
+/// Injecté dans le cœur pour qu'aucun calcul ne dépende de `Date()` en direct (ADR 0004 pour le nom).
+public protocol WallClock: Sendable {
+    /// Instant présent.
+    func now() -> Date
+
+    /// Suspend la tâche jusqu'à `deadline`.
+    ///
+    /// - Throws: `CancellationError` si la tâche est annulée avant l'échéance.
+    func sleep(until deadline: Date) async throws
+}
+
+/// État de l'alimentation du Mac.
+public enum PowerSourceState: Sendable, Equatable {
+    /// Mac sans batterie (iMac, Mac mini…) : le garde-fou batterie est indisponible.
+    case noBattery
+    /// Sur secteur, avec le niveau de batterie en pourcentage.
+    case acPower(batteryLevel: Int)
+    /// Sur batterie, avec son niveau en pourcentage.
+    case battery(level: Int)
+}
+
+/// Port qui observe la source d'alimentation et le niveau de batterie.
+public protocol PowerSourceMonitor: Sendable {
+    /// État actuel de l'alimentation.
+    func currentState() -> PowerSourceState
+
+    /// Flux des changements d'état de l'alimentation.
+    func stateUpdates() -> AsyncStream<PowerSourceState>
+}
+
+/// Port qui signale le verrouillage de la session utilisateur (changement rapide d'utilisateur compris).
+public protocol SessionLockMonitor: Sendable {
+    /// Flux émis à chaque verrouillage.
+    func lockEvents() -> AsyncStream<Void>
+}
+
+/// Port qui signale le réveil du Mac après une mise en veille.
+public protocol WakeMonitor: Sendable {
+    /// Flux émis à chaque réveil.
+    func wakeEvents() -> AsyncStream<Void>
+}
+
+/// Port qui prévient l'utilisateur qu'une session s'est arrêtée sans action de sa part.
+public protocol Notifier: Sendable {
+    /// Envoie la notification correspondant à `reason`.
+    func notifySessionStopped(reason: StopReason) async
+}
+
+/// Port de persistance des réglages.
+public protocol SettingsStore: Sendable {
+    /// Réglages enregistrés, ou valeurs par défaut.
+    func load() -> UserSettings
+
+    /// Enregistre les réglages.
+    func save(_ settings: UserSettings)
+}
