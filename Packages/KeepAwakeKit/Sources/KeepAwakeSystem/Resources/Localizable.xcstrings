@@ -1,17 +1,61 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Keeping your Mac and display awake at your request.": {
-      "comment": "Raison des assertions IOKit, visible avec pmset -g assertions.",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintient le Mac et l'écran éveillés à votre demande."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Battery is low: your Mac can sleep again." : {
+      "comment" : "Notification : le garde-fou batterie a coupé la session.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie faible : le Mac peut de nouveau se mettre en veille."
+          }
+        }
+      }
+    },
+    "KeepAwake" : {
+      "comment" : "Titre des notifications.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake"
+          }
+        }
+      }
+    },
+    "Keeping your Mac and display awake at your request." : {
+      "comment" : "Raison des assertions IOKit, visible avec pmset -g assertions.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintient le Mac et l'écran éveillés à votre demande."
+          }
+        }
+      }
+    },
+    "Session locked: your Mac can sleep again." : {
+      "comment" : "Notification : le garde-fou verrouillage a coupé la session.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session verrouillée : le Mac peut de nouveau se mettre en veille."
+          }
+        }
+      }
+    },
+    "The timer has ended. Your Mac can sleep again." : {
+      "comment" : "Notification : fin du minuteur.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le minuteur est terminé. Le Mac peut de nouveau se mettre en veille."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
