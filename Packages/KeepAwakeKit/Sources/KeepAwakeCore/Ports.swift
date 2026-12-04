@@ -70,3 +70,14 @@ public protocol ControlRequestSender: Sendable {
     /// Envoie la demande.
     func send(_ request: ControlRequest)
 }
+
+/// Port qui sait si l'app agent tourne et peut la lancer avec une demande.
+public protocol AgentLauncher: Sendable {
+    /// Indique si l'app agent est lancée (remplace le heartbeat de la spec, ADR 0006).
+    func isAgentRunning() -> Bool
+
+    /// Lance l'app agent en lui transmettant `request` (URL `keepawake://…`).
+    ///
+    /// - Throws: si le système refuse de lancer l'app.
+    func launchAgent(with request: ControlRequest) async throws
+}
