@@ -66,6 +66,12 @@ public final class TestClock: WallClock {
         due.forEach { $0.continuation.resume() }
     }
 
+    /// Fait sauter l'heure murale **sans** réveiller les tâches en attente : simule une mise en veille du Mac
+    /// ou un changement d'heure, pendant lesquels un minuteur peut ne pas se déclencher.
+    public func jump(by duration: Duration) {
+        state.withLock { $0.now = $0.now.addingTimeInterval(duration.timeInterval) }
+    }
+
     /// Attend qu'au moins `count` tâches soient en attente sur l'horloge, pour synchroniser un test
     /// avec une tâche de fond avant d'avancer le temps.
     public func waitForSleepers(count: Int = 1) async {
