@@ -12,6 +12,8 @@ final class AppEnvironment {
     private(set) var isStarted = false
     private let session: KeepAwakeSession
     private let wakeMonitor = WorkspaceWakeMonitor()
+    private let guardian: SessionGuardian
+    let settingsStore: any SettingsStore = UserDefaultsSettingsStore()
     private var requestObservers: [DarwinNotificationObserver] = []
     private let logger = Logger(subsystem: AppIdentifiers.appBundle, category: "AppEnvironment")
 
@@ -19,6 +21,10 @@ final class AppEnvironment {
         let clock = SystemWallClock()
         session = KeepAwakeSession(sleepPreventer: IOKitSleepPreventer(), clock: clock)
         model = AppModel(session: session, clock: clock, controlReloader: WidgetControlReloader())
+        guardian = SessionGuardian(
+            session: session,
+            guards: [LowBatteryGuard(monitor: IOKitPowerSourceMonitor(), settingsStore: settingsStore)]
+        )
     }
 
     /// Démarre le suivi de la session, du réveil et des demandes de la commande.
@@ -26,6 +32,7 @@ final class AppEnvironment {
         isStarted = true
         await model.start()
         await session.observeWakes(from: wakeMonitor)
+        await guardian.start()
         observeControlRequests()
     }
 
