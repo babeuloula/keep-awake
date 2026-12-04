@@ -1,0 +1,17 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Keeping your Mac and display awake at your request.": {
+      "comment": "Raison des assertions IOKit, visible avec pmset -g assertions.",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintient le Mac et l'écran éveillés à votre demande."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

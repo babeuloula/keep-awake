@@ -13,12 +13,24 @@ public final class IOKitSleepPreventer: SleepPreventer {
     /// non importées en Swift, d'où les littéraux.
     public static let assertionTypes = ["PreventUserIdleDisplaySleep", "PreventUserIdleSystemSleep"]
 
+    /// Raison affichée par `pmset -g assertions`, dans la langue de l'utilisateur.
+    public static var defaultReason: String {
+        String(
+            localized: "Keeping your Mac and display awake at your request.",
+            bundle: .module,
+            comment: "Raison des assertions IOKit, visible avec pmset -g assertions."
+        )
+    }
+
     private let name: String
+    private let reason: String
     private let assertionIDs = Mutex<[IOPMAssertionID]>([])
 
-    /// Crée un bloqueur dont les assertions porteront le nom donné (visible avec `pmset -g assertions`).
-    public init(name: String = AppIdentifiers.assertionName) {
+    /// Crée un bloqueur dont les assertions porteront le nom et la raison donnés
+    /// (visibles avec `pmset -g assertions`).
+    public init(name: String = AppIdentifiers.assertionName, reason: String = IOKitSleepPreventer.defaultReason) {
         self.name = name
+        self.reason = reason
     }
 
     deinit {
@@ -37,10 +49,15 @@ public final class IOKitSleepPreventer: SleepPreventer {
             var created: [IOPMAssertionID] = []
             for type in Self.assertionTypes {
                 var id = IOPMAssertionID(0)
-                let result = IOPMAssertionCreateWithName(
+                // La raison est déjà localisée : pas de bundle de localisation à fournir à powerd.
+                let result = IOPMAssertionCreateWithDescription(
                     type as CFString,
-                    IOPMAssertionLevel(kIOPMAssertionLevelOn),
                     name as CFString,
+                    nil,
+                    reason as CFString,
+                    nil,
+                    0,
+                    nil,
                     &id
                 )
                 guard result == kIOReturnSuccess else {
