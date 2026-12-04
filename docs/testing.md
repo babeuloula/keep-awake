@@ -23,7 +23,14 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
       instance reste, ses réglages s'ouvrent.
 - [ ] Menu : « Activer », « Désactiver », « Activer pendant » (15 min → 4 h), temps restant au pluriel correct.
 - [ ] Centre de contrôle → Modifier les commandes → KeepAwake : la commande « Rester éveillé » s'ajoute.
-- [ ] Activer la commande : `pmset -g assertions` liste deux assertions « KeepAwake ».
+- [ ] La commande peut s'épingler dans la barre des menus (Réglages Système → Centre de contrôle).
+- [ ] Activer la commande : `pmset -g assertions` liste deux assertions « KeepAwake », le menu affiche
+      « Éveillé — illimité ».
+- [ ] App quittée, activer la commande : l'app se lance et la session démarre. Si le lancement échoue, la commande
+      reste à « off ».
+- [ ] Session minutée lancée depuis le menu : la commande passe à « on » ; à l'échéance, elle repasse à « off ».
+- [ ] `kill -9` de l'app pendant une session : la commande repasse à « off » au prochain affichage.
+- [ ] Journaux : `log stream --predicate 'subsystem BEGINSWITH "fr.babeuloula.keepawake"'`.
 - [ ] Désactiver la commande : les assertions disparaissent.
 - [ ] Quitter l'app pendant une session : les assertions disparaissent, la commande repasse à « off ».
 - [ ] Garde-fou verrouillage activé, session active : ⌃⌘Q (verrouiller l'écran) coupe la session ; le
