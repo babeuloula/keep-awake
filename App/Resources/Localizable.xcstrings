@@ -11,6 +11,16 @@
         }
       }
     },
+    "Allow KeepAwake in System Settings → General → Login Items.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez KeepAwake dans Réglages Système → Général → Ouverture."
+          }
+        }
+      }
+    },
     "Awake — %lld minutes left": {
       "localizations": {
         "en": {
@@ -101,12 +111,32 @@
         }
       }
     },
+    "Launch at login": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer à l'ouverture de session"
+          }
+        }
+      }
+    },
     "Normal sleep": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Veille normale"
+          }
+        }
+      }
+    },
+    "Notify when a session stops on its own": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifier quand une session s'arrête d'elle-même"
           }
         }
       }
@@ -121,12 +151,62 @@
         }
       }
     },
+    "Safeguards": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde-fous"
+          }
+        }
+      }
+    },
     "Settings…": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Réglages…"
+          }
+        }
+      }
+    },
+    "Show Welcome Window…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la fenêtre de bienvenue…"
+          }
+        }
+      }
+    },
+    "Stop when the battery is low": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter quand la batterie est faible"
+          }
+        }
+      }
+    },
+    "Stop when the session is locked": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter au verrouillage de la session"
+          }
+        }
+      }
+    },
+    "Threshold: %lld %%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuil : %lld %%"
           }
         }
       }
@@ -161,12 +241,32 @@
         }
       }
     },
+    "Unavailable on a Mac without a battery.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible sur un Mac sans batterie."
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "macOS refused to change this setting.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS a refusé de modifier ce réglage."
           }
         }
       }
