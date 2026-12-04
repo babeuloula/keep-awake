@@ -28,6 +28,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await environment.start() }
     }
 
+    /// URL `keepawake://…` : la commande a lancé l'app pour lui transmettre une demande (ADR 0006).
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach(environment.handle)
+    }
+
     /// Diffère la fermeture le temps d'arrêter la session (`.appTerminating`) et de recharger la commande,
     /// quel que soit le chemin de sortie (menu, déconnexion, `brew upgrade`).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

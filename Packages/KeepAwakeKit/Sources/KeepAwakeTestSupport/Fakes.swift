@@ -174,3 +174,39 @@ public final class InMemorySettingsStore: SettingsStore {
         settings.withLock { $0 = newSettings }
     }
 }
+
+/// Faux rechargeur de la commande qui compte les rechargements.
+public final class FakeControlReloader: ControlReloader {
+    private let count = Mutex(0)
+
+    /// Crée un rechargeur sans appel.
+    public init() {}
+
+    /// Nombre de rechargements demandés.
+    public var reloadCount: Int {
+        count.withLock { $0 }
+    }
+
+    /// Enregistre le rechargement.
+    public func reloadControl() {
+        count.withLock { $0 += 1 }
+    }
+}
+
+/// Faux émetteur de demandes qui enregistre les demandes envoyées.
+public final class FakeControlRequestSender: ControlRequestSender {
+    private let requests = Mutex<[ControlRequest]>([])
+
+    /// Crée un émetteur vide.
+    public init() {}
+
+    /// Demandes envoyées, dans l'ordre.
+    public var sentRequests: [ControlRequest] {
+        requests.withLock { $0 }
+    }
+
+    /// Enregistre la demande.
+    public func send(_ request: ControlRequest) {
+        requests.withLock { $0.append(request) }
+    }
+}

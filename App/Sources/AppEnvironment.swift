@@ -1,8 +1,8 @@
+import Foundation
 import KeepAwakeCore
 import KeepAwakePresentation
 import KeepAwakeSystem
 import OSLog
-import WidgetKit
 
 /// Composition des dépendances de l'app : seul endroit où les adaptateurs système sont branchés au cœur.
 @MainActor
@@ -18,10 +18,7 @@ final class AppEnvironment {
     init() {
         let clock = SystemWallClock()
         session = KeepAwakeSession(sleepPreventer: IOKitSleepPreventer(), clock: clock)
-        model = AppModel(session: session, clock: clock) { _ in
-            // La commande du Centre de contrôle relit l'état réel (assertions) à chaque changement.
-            ControlCenter.shared.reloadControls(ofKind: AppIdentifiers.controlKind)
-        }
+        model = AppModel(session: session, clock: clock, controlReloader: WidgetControlReloader())
     }
 
     /// Démarre le suivi de la session, du réveil et des demandes de la commande.
@@ -30,6 +27,13 @@ final class AppEnvironment {
         await model.start()
         await session.observeWakes(from: wakeMonitor)
         observeControlRequests()
+    }
+
+    /// Applique une demande reçue par URL (`keepawake://activate`), quand la commande a dû lancer l'app.
+    func handle(_ url: URL) {
+        guard let request = ControlRequest(url: url) else { return }
+        logger.info("Demande reçue par URL : \(request.rawValue, privacy: .public)")
+        Task { await model.handle(request) }
     }
 
     /// Écoute les demandes envoyées par la commande du Centre de contrôle (notifications Darwin, ADR 0002).

@@ -14,6 +14,9 @@ public enum AppIdentifiers {
     /// Genre (`kind`) de la commande du Centre de contrôle, utilisé pour la recharger.
     public static let controlKind = "fr.babeuloula.keepawake.control.toggle"
 
+    /// Schéma d'URL de l'app agent, utilisé par la commande pour la lancer avec une demande (ADR 0006).
+    public static let urlScheme = "keepawake"
+
     /// Nom donné aux assertions IOKit, visible avec `pmset -g assertions`.
     public static let assertionName = "KeepAwake"
 }
