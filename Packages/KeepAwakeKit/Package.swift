@@ -24,6 +24,7 @@ let package = Package(
         .target(
             name: "KeepAwakeSystem",
             dependencies: ["KeepAwakeCore"],
+            resources: [.process("Resources")],
             swiftSettings: strictSettings
         ),
         // Horloge de test et fakes des ports, partagés par toutes les cibles de test.

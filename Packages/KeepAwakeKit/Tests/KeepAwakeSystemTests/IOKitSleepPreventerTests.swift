@@ -30,6 +30,16 @@ struct IOKitSleepPreventerTests {
         #expect(inspector.hasAssertion(named: name) == false)
     }
 
+    @Test("Les assertions portent la raison donnée, localisée par défaut")
+    func reason() throws {
+        let name = uniqueName()
+        let preventer = IOKitSleepPreventer(name: name, reason: "Test reason")
+        defer { preventer.release() }
+        try preventer.activate()
+        #expect(inspector.humanReadableReason(ofAssertionNamed: name) == "Test reason")
+        #expect(!IOKitSleepPreventer.defaultReason.isEmpty)
+    }
+
     @Test("Activer deux fois ne pose qu'une paire d'assertions")
     func activateIsIdempotent() throws {
         let name = uniqueName()
