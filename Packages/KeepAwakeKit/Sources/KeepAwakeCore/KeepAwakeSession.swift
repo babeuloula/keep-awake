@@ -12,12 +12,14 @@ import Foundation
 /// sortie, une seule fois chacun : remplacer une session ne le touche pas.
 ///
 /// Une session minutée s'arrête d'elle-même à l'échéance avec ``StopReason/timerExpired`` (spec §3.2).
-/// Remplacer ou arrêter la session annule le minuteur en cours.
+/// Remplacer ou arrêter la session annule le minuteur en cours. Au réveil du Mac, une échéance dépassée
+/// pendant la veille arrête la session immédiatement (``observeWakes(from:)``).
 public actor KeepAwakeSession {
     private let sleepPreventer: any SleepPreventer
     private let clock: any WallClock
     private var subscribers: [UUID: AsyncStream<SessionState>.Continuation] = [:]
     private var timerTask: Task<Void, Never>?
+    private var wakeObservation: Task<Void, Never>?
     /// Incrémenté à chaque démarrage : un minuteur d'une session remplacée ne peut pas arrêter la suivante.
     private var generation = 0
 
@@ -49,6 +51,26 @@ public actor KeepAwakeSession {
         cancelTimer()
         sleepPreventer.release()
         update(.inactive(lastStopReason: reason))
+    }
+
+    /// Vérifie l'échéance à chaque réveil signalé par `monitor`.
+    ///
+    /// Pendant une veille manuelle (menu Pomme, capot fermé), le minuteur peut ne pas se déclencher à l'heure
+    /// (horloge continue ou changement d'heure) : on contrôle l'heure murale au réveil (spec §3.2).
+    public func observeWakes(from monitor: any WakeMonitor) {
+        wakeObservation?.cancel()
+        let wakes = monitor.wakeEvents()
+        wakeObservation = Task {
+            for await _ in wakes {
+                self.stopIfExpired()
+            }
+        }
+    }
+
+    /// Arrête la session avec ``StopReason/timerExpired`` si son échéance est atteinte.
+    public func stopIfExpired() {
+        guard let endsAt = state.activeSession?.endsAt, endsAt <= clock.now() else { return }
+        stop(.timerExpired)
     }
 
     /// Flux des états : émet l'état courant tout de suite, puis chaque changement.
