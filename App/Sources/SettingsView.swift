@@ -17,7 +17,8 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Launch at login", isOn: binding(model.launchAtLogin, model.setLaunchAtLogin))
+                Toggle(
+                    "Launch at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 if model.loginItemStatus == .requiresApproval {
                     Text("Allow KeepAwake in System Settings → General → Login Items.")
                         .font(.caption)
@@ -33,12 +34,18 @@ struct SettingsView: View {
             Section("Safeguards") {
                 Toggle(
                     "Stop when the battery is low",
-                    isOn: asyncBinding(model.settings.lowBatteryGuardEnabled, model.setLowBatteryGuardEnabled)
+                    isOn: Binding(
+                        get: { model.settings.lowBatteryGuardEnabled },
+                        set: { newValue in Task { await model.setLowBatteryGuardEnabled(newValue) } }
+                    )
                 )
                 .disabled(!model.isLowBatteryGuardAvailable)
                 if model.isLowBatteryGuardAvailable {
                     Stepper(
-                        value: binding(model.settings.lowBatteryThreshold, model.setLowBatteryThreshold),
+                        value: Binding(
+                            get: { model.settings.lowBatteryThreshold },
+                            set: { model.setLowBatteryThreshold($0) }
+                        ),
                         in: UserSettings.lowBatteryThresholdRange,
                         step: 5
                     ) {
@@ -52,14 +59,20 @@ struct SettingsView: View {
                 }
                 Toggle(
                     "Stop when the session is locked",
-                    isOn: asyncBinding(model.settings.lockGuardEnabled, model.setLockGuardEnabled)
+                    isOn: Binding(
+                        get: { model.settings.lockGuardEnabled },
+                        set: { newValue in Task { await model.setLockGuardEnabled(newValue) } }
+                    )
                 )
             }
 
             Section {
                 Toggle(
                     "Notify when a session stops on its own",
-                    isOn: binding(model.settings.notificationsEnabled, model.setNotificationsEnabled)
+                    isOn: Binding(
+                        get: { model.settings.notificationsEnabled },
+                        set: { model.setNotificationsEnabled($0) }
+                    )
                 )
             }
 
@@ -75,13 +88,5 @@ struct SettingsView: View {
         .frame(width: 460)
         .fixedSize()
         .onAppear(perform: model.refresh)
-    }
-
-    private func binding<Value>(_ value: Value, _ set: @escaping (Value) -> Void) -> Binding<Value> {
-        Binding(get: { value }, set: set)
-    }
-
-    private func asyncBinding(_ value: Bool, _ set: @escaping (Bool) async -> Void) -> Binding<Bool> {
-        Binding(get: { value }, set: { newValue in Task { await set(newValue) } })
     }
 }
