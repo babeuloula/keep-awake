@@ -2,29 +2,44 @@
 
 ## Principe
 
-Un tag `vX.Y.Z` poussé sur GitHub déclenche `.github/workflows/release.yml` :
+Une release se lance **à la main**, depuis `main` : *Actions → Release → Run workflow*, avec la version (`v0.1.0`,
+`v1.2.0`, `v1.3.0-beta.1`). Le workflow (`.github/workflows/release.yml`, même principe que PhotoSwipe) fait tout :
 
-1. la CI complète (lint, architecture, tests, traductions, build universel) ;
-2. `scripts/package-release.sh X.Y.Z` : archive Release universelle (arm64 + x86_64), version injectée dans
-   `CFBundleShortVersionString` et `CFBundleVersion`, signature ad hoc (extension puis app, avec leurs
-   entitlements, sans `--deep`), vérifications (`lipo`, `codesign --verify --deep --strict`, sandbox de
-   l'extension, numéro de version), puis `KeepAwake-X.Y.Z.zip` (`ditto -c -k --keepParent`) et son `.sha256` ;
-3. une release GitHub avec l'archive, la somme SHA-256, les instructions d'installation et les notes générées
-   depuis les PR.
+1. vérifie que la version est inédite et que **la CI du commit de `main` est verte** (rien n'est relancé) ;
+2. crée la branche `release/vX.Y.Z` et y commite `CHANGELOG.md`, **régénéré automatiquement** ;
+3. construit l'archive (`scripts/package-release.sh` : universelle, version injectée, signature ad hoc de
+   l'extension puis de l'app, vérifications, `KeepAwake-X.Y.Z.zip` et sa somme SHA-256) ;
+4. pose le tag `vX.Y.Z` sur le commit du changelog et crée la **release GitHub** : instructions d'installation,
+   section du changelog de la version, archive et somme SHA-256 ;
+5. pousse le **cask Homebrew** sur le tap ;
+6. ouvre la PR `release/vX.Y.Z` → `main` et la **merge aussitôt** (contournement admin : elle ne contient que le
+   changelog).
 
-Toute version `0.x.y` ou avec un suffixe (`1.0.0-beta.1`) est publiée en **préversion**.
+Si une étape échoue avant le tag, rien n'est publié. Toute version `0.x.y` ou avec un suffixe est publiée en
+**préversion**.
 
-## Procédure
+## Secrets
 
-```sh
-git checkout main && git pull
-# Mettre à jour CHANGELOG.md (section de la version), via une PR.
-git tag -a v0.1.0 -m "KeepAwake 0.1.0"
-git push origin v0.1.0
-```
+| Secret | Contenu |
+| --- | --- |
+| `HOMEBREW_TAP_DEPLOY_KEY` | Clé SSH privée ; la clé publique est une clé de déploiement **en écriture** sur `babeuloula/homebrew-tap` uniquement |
+| `KEEPAWAKE_RELEASE_TOKEN` | Jeton personnel **à grain fin**, dépôt `keep-awake` seul, permissions *Contents* et *Pull requests* en écriture |
 
-Suivre le workflow dans l'onglet *Actions*, puis faire la recette manuelle (`docs/testing.md`) sur l'archive
-publiée.
+`KEEPAWAKE_RELEASE_TOKEN` sert à merger la PR du changelog sans attendre la CI (contournement admin de la protection
+de `main`) : une PR ouverte par le jeton automatique de GitHub Actions ne peut pas l'être. Sans lui, la PR est ouverte
+et se merge à la main (cocher alors *Settings → Actions → General → Allow GitHub Actions to create and approve pull
+requests*).
+
+Créer le jeton : GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate
+new token* ; *Repository access* : `babeuloula/keep-awake` seulement ; *Permissions* : Contents et Pull requests en
+*Read and write*. Puis `gh secret set KEEPAWAKE_RELEASE_TOKEN --repo babeuloula/keep-awake`.
+
+## Changelog automatique
+
+`CHANGELOG.md` n'est **jamais édité à la main**. `scripts/generate-changelog.sh` le régénère depuis l'historique de
+`main` : les titres de PR squashées (Conventional Commits) sont regroupés par version et par type (`feat` →
+Features, `fix` → Bug fixes, `docs` → Documentation, le reste → Maintenance), avec un lien vers chaque PR. Il suffit
+donc de donner aux PR un titre clair au format Conventional Commits.
 
 ## Construire l'archive en local
 
@@ -47,8 +62,3 @@ Après la release, le job **Tap Homebrew** génère le cask (`scripts/render-cas
   la clé de déploiement du tap (Settings → Deploy keys, « Allow write access ») et le secret.
 - Le cask est vérifié à chaque CI : `make cask-lint` (`brew style` + `brew audit --strict` dans un tap temporaire).
 - Quarantaine retirée à l'installation : [ADR 0007](decisions/0007-homebrew-quarantine-removal.md).
-
-## Répétition à blanc
-
-*Actions → Release → Run workflow* avec une version (par défaut `0.0.0-dryrun`) : même chaîne (CI, packaging,
-notes), sans tag ni release ; l'archive est disponible en artefact du workflow.
