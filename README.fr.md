@@ -17,7 +17,8 @@ comme `caffeinate -di`. Sans droits administrateur, sans réseau.
 
 - **Commande « Rester éveillé »** dans le Centre de contrôle, épinglable dans la barre des menus. Activée, le Mac
   et l'écran restent éveillés ; désactivée, la veille normale reprend.
-- **Icône dans la barre des menus** (tasse vide / pleine) avec l'état (« Veille normale », « Éveillé — illimité »,
+- **Icône dans la barre des menus** (affichée quand KeepAwake est activé, avec le temps restant à côté pendant une
+  session minutée ; elle peut rester toujours visible dans les réglages) avec l'état (« Veille normale », « Éveillé — illimité »,
   « Éveillé — encore 42 minutes ») et un menu : Activer, Désactiver, **Activer pendant** 15 min, 30 min, 1 h, 2 h
   ou 4 h.
 - **Garde-fous** : arrêt automatique quand la batterie passe sous un seuil (10 % par défaut, réglable de 5 à 50 %)
@@ -70,8 +71,9 @@ xattr -dr com.apple.quarantine /Applications/KeepAwake.app
 ```
 
 Une **fenêtre de bienvenue** s'affiche alors : elle propose le lancement à l'ouverture de session et rappelle
-comment ajouter la commande. Une tasse apparaît dans la barre des menus ; l'app n'a pas d'icône dans le Dock.
-Relancer l'app ouvre ses réglages.
+comment ajouter la commande. L'app n'a pas d'icône dans le Dock, et sa tasse n'apparaît dans la barre des menus que
+lorsque KeepAwake est activé (vous pouvez la garder visible dans les réglages). Rouvrir l'app (Finder, Spotlight)
+affiche ses réglages.
 
 ## Ajouter la commande au Centre de contrôle
 
@@ -91,6 +93,7 @@ Menu de la barre des menus → **Réglages…** :
 
 | Réglage | Par défaut |
 | --- | --- |
+| Masquer l'icône de la barre des menus quand KeepAwake est désactivé | activé |
 | Lancer à l'ouverture de session | proposé à la fenêtre de bienvenue |
 | Arrêter quand la batterie est faible (sur batterie uniquement) | activé, seuil 10 % |
 | Arrêter au verrouillage de la session | désactivé |

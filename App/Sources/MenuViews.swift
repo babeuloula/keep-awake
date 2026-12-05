@@ -2,20 +2,36 @@ import KeepAwakeCore
 import KeepAwakePresentation
 import SwiftUI
 
-/// Icône de la barre des menus : tasse vide ou pleine, avec un libellé VoiceOver.
+/// Icône de la barre des menus : tasse vide ou pleine, suivie du temps restant d'une session minutée (KA-35),
+/// avec un libellé VoiceOver.
 struct MenuBarLabel: View {
     let model: AppModel
 
     var body: some View {
-        Image(systemName: model.icon.systemImageName)
-            .accessibilityLabel(model.isActive ? Text("KeepAwake: awake") : Text("KeepAwake: normal sleep"))
+        HStack(spacing: 4) {
+            Image(systemName: model.icon.systemImageName)
+            if let remaining = model.status.menuBarRemaining {
+                Text(remaining.formatted(.units(allowed: [.hours, .minutes], width: .narrow)))
+                    .monospacedDigit()
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    private var accessibilityLabel: Text {
+        switch model.status {
+        case .normalSleep: Text("KeepAwake: normal sleep")
+        case .awakeIndefinitely: Text("KeepAwake: awake")
+        case .awakeRemaining(let minutes): Text("KeepAwake: awake, \(minutes) minutes left")
+        }
     }
 }
 
 /// Contenu du menu (spec §4).
 struct MenuContent: View {
     let model: AppModel
-    let settingsOpener: SettingsOpener
+    let openSettings: () -> Void
 
     var body: some View {
         StatusText(status: model.status)
@@ -47,7 +63,7 @@ struct MenuContent: View {
         Divider()
 
         // Pas de `SettingsLink` : il ouvre la fenêtre sans activer l'app, qui reste alors derrière (KA-37).
-        Button("Settings…") { settingsOpener.requestOpen() }
+        Button("Settings…", action: openSettings)
             .keyboardShortcut(",")
 
         Button("Quit KeepAwake") {

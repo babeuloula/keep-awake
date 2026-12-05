@@ -16,7 +16,8 @@ downloads, terminal scripts…), like `caffeinate -di`. No administrator rights,
 
 - **“Stay Awake” control** in Control Center, which you can pin to the menu bar. On: your Mac and display stay
   awake. Off: normal sleep resumes.
-- **Menu bar icon** (empty / full cup) showing the state (“Normal sleep”, “Awake — indefinitely”, “Awake — 42
+- **Menu bar icon** (shown while KeepAwake is on, with the time left next to it during a timed session; it can stay
+  visible at all times in the settings) showing the state (“Normal sleep”, “Awake — indefinitely”, “Awake — 42
   minutes left”) with a menu: Turn On, Turn Off, **Turn On For** 15 min, 30 min, 1 h, 2 h or 4 h.
 - **Safeguards**: stops automatically when the battery drops below a threshold (10 % by default, 5 to 50 %) and,
   if you enable it, when the session is locked.
@@ -66,8 +67,9 @@ Or, in Terminal:
 xattr -dr com.apple.quarantine /Applications/KeepAwake.app
 ```
 
-A **welcome window** then offers to launch the app at login and explains how to add the control. A cup appears in
-the menu bar; the app has no Dock icon. Opening the app again shows its settings.
+A **welcome window** then offers to launch the app at login and explains how to add the control. The app has no
+Dock icon, and its menu bar cup only shows while KeepAwake is on (you can keep it visible in the settings). Opening
+the app again (Finder, Spotlight) shows its settings.
 
 ## Add the control to Control Center
 
@@ -87,6 +89,7 @@ Menu bar menu → **Settings…**:
 
 | Setting | Default |
 | --- | --- |
+| Hide the menu bar icon when KeepAwake is off | on |
 | Launch at login | offered in the welcome window |
 | Stop when the battery is low (on battery only) | on, 10 % threshold |
 | Stop when the session is locked | off |

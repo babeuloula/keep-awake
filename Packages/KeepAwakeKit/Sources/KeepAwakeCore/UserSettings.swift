@@ -22,6 +22,8 @@ public struct UserSettings: Sendable, Equatable {
     public var notificationsEnabled: Bool
     /// Écran de premier lancement déjà vu.
     public var onboardingDone: Bool
+    /// Masquer l'icône de la barre des menus quand aucune session n'est active (activé par défaut, KA-34).
+    public var hideMenuBarIconWhenInactive: Bool
 
     /// Crée des réglages ; le seuil est ramené dans ``lowBatteryThresholdRange``.
     public init(
@@ -30,7 +32,8 @@ public struct UserSettings: Sendable, Equatable {
         lowBatteryThreshold: Int = 10,
         lockGuardEnabled: Bool = false,
         notificationsEnabled: Bool = true,
-        onboardingDone: Bool = false
+        onboardingDone: Bool = false,
+        hideMenuBarIconWhenInactive: Bool = true
     ) {
         self.launchAtLogin = launchAtLogin
         self.lowBatteryGuardEnabled = lowBatteryGuardEnabled
@@ -38,6 +41,7 @@ public struct UserSettings: Sendable, Equatable {
         self.lockGuardEnabled = lockGuardEnabled
         self.notificationsEnabled = notificationsEnabled
         self.onboardingDone = onboardingDone
+        self.hideMenuBarIconWhenInactive = hideMenuBarIconWhenInactive
     }
 
     /// Réglages par défaut.

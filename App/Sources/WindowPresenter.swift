@@ -1,41 +1,77 @@
 import AppKit
+import SwiftUI
 
-/// Présentation des fenêtres d'une app agent (`LSUIElement`).
+/// Fenêtres de l'app agent (`LSUIElement`), gérées par AppKit.
 ///
-/// Sans icône dans le Dock, macOS n'active pas l'app quand une fenêtre s'ouvre : elle apparaît derrière les autres,
-/// parfois sur un autre écran ou un autre bureau. Tant qu'une fenêtre (réglages, bienvenue) est ouverte, l'app
-/// passe donc en app « normale » (icône dans le Dock, ⌘⇥) et revient en agent à la fermeture de la dernière.
+/// - Sans icône dans le Dock, macOS n'active pas l'app quand une fenêtre s'ouvre : elle apparaîtrait derrière les
+///   autres, parfois sur un autre écran ou bureau. Tant qu'une fenêtre est ouverte, l'app passe donc en app
+///   « normale » (icône dans le Dock, ⌘⇥) et redevient un agent à la fermeture de la dernière (KA-37).
+/// - Les fenêtres ne dépendent d'aucune vue SwiftUI affichée : elles restent ouvrables quand l'icône de la barre
+///   des menus est masquée (KA-34).
 @MainActor
-enum WindowPresenter {
-    /// Active l'app et amène ses fenêtres au premier plan, sur le bureau actif.
-    static func bringToFront() {
-        NSApplication.shared.setActivationPolicy(.regular)
-        NSApplication.shared.activate()
-        // La fenêtre SwiftUI n'existe qu'au tour suivant de la boucle quand elle vient d'être demandée.
-        DispatchQueue.main.async {
-            for window in appWindows() {
-                window.collectionBehavior.insert(.moveToActiveSpace)
-                window.makeKeyAndOrderFront(nil)
-                window.orderFrontRegardless()
-            }
-        }
+final class WindowPresenter: NSObject, NSWindowDelegate {
+    /// Fenêtres de l'app.
+    enum Kind {
+        case settings
+        case welcome
     }
 
-    /// À appeler quand une fenêtre se ferme : sans autre fenêtre ouverte, l'app redevient un agent sans icône.
-    static func windowWillClose(_ closing: NSWindow) {
-        guard isAppWindow(closing) else { return }
-        let others = appWindows().filter { $0 !== closing }
-        if others.isEmpty {
+    private let environment: AppEnvironment
+    private var windows: [Kind: NSWindow] = [:]
+
+    init(environment: AppEnvironment) {
+        self.environment = environment
+    }
+
+    /// Ouvre (ou ramène) la fenêtre au premier plan, sur l'écran et le bureau actifs.
+    func show(_ kind: Kind) {
+        let window = windows[kind] ?? makeWindow(kind)
+        windows[kind] = window
+        NSApplication.shared.setActivationPolicy(.regular)
+        NSApplication.shared.activate()
+        if !window.isVisible {
+            window.center()
+        }
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+
+    /// Ferme la fenêtre si elle est ouverte.
+    func close(_ kind: Kind) {
+        windows[kind]?.close()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSWindow else { return }
+        let othersVisible = windows.values.contains { $0 !== closing && $0.isVisible }
+        if !othersVisible {
             NSApplication.shared.setActivationPolicy(.accessory)
         }
     }
 
-    /// Fenêtres « document » de l'app (réglages, bienvenue), hors fenêtre de l'icône de la barre des menus.
-    private static func appWindows() -> [NSWindow] {
-        NSApplication.shared.windows.filter { isAppWindow($0) && $0.isVisible }
+    private func makeWindow(_ kind: Kind) -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: content(for: kind)))
+        window.styleMask = [.titled, .closable]
+        window.title = title(for: kind)
+        window.isReleasedWhenClosed = false
+        window.collectionBehavior.insert(.moveToActiveSpace)
+        window.delegate = self
+        return window
     }
 
-    private static func isAppWindow(_ window: NSWindow) -> Bool {
-        window.styleMask.contains(.titled) && window.level == .normal
+    private func content(for kind: Kind) -> AnyView {
+        switch kind {
+        case .settings:
+            AnyView(SettingsView(model: environment.settingsModel) { [weak self] in self?.show(.welcome) })
+        case .welcome:
+            AnyView(WelcomeView(model: environment.onboardingModel) { [weak self] in self?.close(.welcome) })
+        }
+    }
+
+    private func title(for kind: Kind) -> String {
+        switch kind {
+        case .settings: String(localized: "KeepAwake Settings", comment: "Titre de la fenêtre de réglages.")
+        case .welcome: String(localized: "Welcome to KeepAwake", comment: "Titre de la fenêtre de bienvenue.")
+        }
     }
 }

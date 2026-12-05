@@ -1,15 +1,11 @@
 import KeepAwakePresentation
 import SwiftUI
 
-/// Identifiant de la fenêtre de bienvenue.
-enum WelcomeWindow {
-    static let id = "welcome"
-}
-
 /// Fenêtre de bienvenue (spec §4, §14) : principe, lancement à la connexion, ajout de la commande.
 struct WelcomeView: View {
     @Bindable var model: OnboardingModel
-    @Environment(\.dismissWindow) private var dismissWindow
+    /// Ferme la fenêtre une fois la bienvenue validée.
+    let onFinish: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -17,6 +13,10 @@ struct WelcomeView: View {
                 .font(.title2.bold())
 
             Text("KeepAwake keeps your Mac and display awake while a long task runs, without administrator rights.")
+
+            Text("Its menu bar icon only shows while KeepAwake is on. Open the app again to show its settings.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
 
             GroupBox("Add the control") {
                 VStack(alignment: .leading, spacing: 6) {
@@ -37,7 +37,7 @@ struct WelcomeView: View {
                 Spacer()
                 Button("Get Started") {
                     model.finish()
-                    dismissWindow(id: WelcomeWindow.id)
+                    onFinish()
                 }
                 .keyboardShortcut(.defaultAction)
             }
@@ -45,19 +45,5 @@ struct WelcomeView: View {
         .padding(24)
         .frame(width: 460)
         .fixedSize()
-    }
-}
-
-/// Ouvre la fenêtre de bienvenue au premier lancement.
-struct ShowWelcomeAtLaunch: ViewModifier {
-    let model: OnboardingModel
-    @Environment(\.openWindow) private var openWindow
-
-    func body(content: Content) -> some View {
-        content.task {
-            guard model.shouldShowAtLaunch else { return }
-            openWindow(id: WelcomeWindow.id)
-            WindowPresenter.bringToFront()
-        }
     }
 }

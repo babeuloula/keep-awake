@@ -24,6 +24,22 @@ public enum MenuStatus: Equatable, Sendable {
     }
 }
 
+extension MenuStatus {
+    /// Temps restant affiché à côté de l'icône (KA-35), `nil` hors session minutée.
+    public var menuBarRemaining: Duration? {
+        guard case .awakeRemaining(let minutes) = self else { return nil }
+        return .seconds(minutes * 60)
+    }
+}
+
+/// Visibilité de l'icône de la barre des menus (KA-34).
+public enum MenuBarVisibility {
+    /// L'icône est visible pendant une session, ou en permanence si l'utilisateur ne veut pas la masquer.
+    public static func isIconVisible(state: SessionState, hideWhenInactive: Bool) -> Bool {
+        state.isActive || !hideWhenInactive
+    }
+}
+
 /// Icône de la barre des menus (SF Symbols, rendus en mode template par `MenuBarExtra`).
 public enum MenuBarIcon: String, Equatable, Sendable {
     /// Tasse vide : veille normale.

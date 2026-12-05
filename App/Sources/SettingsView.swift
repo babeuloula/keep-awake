@@ -5,7 +5,8 @@ import SwiftUI
 /// Fenêtre de réglages (spec §4) : un seul onglet, `Form` groupé natif.
 struct SettingsView: View {
     @Bindable var model: SettingsModel
-    @Environment(\.openWindow) private var openWindow
+    /// Affiche la fenêtre de bienvenue.
+    let showWelcome: () -> Void
 
     private static let repositoryURL = URL(string: "https://github.com/babeuloula/keep-awake")
 
@@ -16,6 +17,16 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
+                Toggle(
+                    "Hide the menu bar icon when KeepAwake is off",
+                    isOn: Binding(
+                        get: { model.settings.hideMenuBarIconWhenInactive },
+                        set: { model.setHideMenuBarIconWhenInactive($0) }
+                    )
+                )
+                Text("Open KeepAwake again (Finder, Spotlight) to show these settings.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Toggle(
                     "Launch at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 if model.loginItemStatus == .requiresApproval {
@@ -80,10 +91,7 @@ struct SettingsView: View {
                 if let url = Self.repositoryURL {
                     Link("GitHub repository", destination: url)
                 }
-                Button("Show Welcome Window…") {
-                    openWindow(id: WelcomeWindow.id)
-                    WindowPresenter.bringToFront()
-                }
+                Button("Show Welcome Window…", action: showWelcome)
             }
         }
         .formStyle(.grouped)

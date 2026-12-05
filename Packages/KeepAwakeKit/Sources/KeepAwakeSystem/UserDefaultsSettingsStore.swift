@@ -11,6 +11,7 @@ public struct UserDefaultsSettingsStore: SettingsStore, @unchecked Sendable {
         static let lockGuardEnabled = "lockGuardEnabled"
         static let notificationsEnabled = "notificationsEnabled"
         static let onboardingDone = "onboardingDone"
+        static let hideMenuBarIconWhenInactive = "hideMenuBarIconWhenInactive"
     }
 
     // `UserDefaults` est thread-safe (documenté par Apple) mais pas marqué `Sendable`.
@@ -31,7 +32,8 @@ public struct UserDefaultsSettingsStore: SettingsStore, @unchecked Sendable {
                 ?? fallback.lowBatteryThreshold,
             lockGuardEnabled: bool(Key.lockGuardEnabled, fallback.lockGuardEnabled),
             notificationsEnabled: bool(Key.notificationsEnabled, fallback.notificationsEnabled),
-            onboardingDone: bool(Key.onboardingDone, fallback.onboardingDone)
+            onboardingDone: bool(Key.onboardingDone, fallback.onboardingDone),
+            hideMenuBarIconWhenInactive: bool(Key.hideMenuBarIconWhenInactive, fallback.hideMenuBarIconWhenInactive)
         )
     }
 
@@ -43,6 +45,7 @@ public struct UserDefaultsSettingsStore: SettingsStore, @unchecked Sendable {
         defaults.set(settings.lockGuardEnabled, forKey: Key.lockGuardEnabled)
         defaults.set(settings.notificationsEnabled, forKey: Key.notificationsEnabled)
         defaults.set(settings.onboardingDone, forKey: Key.onboardingDone)
+        defaults.set(settings.hideMenuBarIconWhenInactive, forKey: Key.hideMenuBarIconWhenInactive)
     }
 
     private func bool(_ key: String, _ fallback: Bool) -> Bool {

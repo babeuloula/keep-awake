@@ -83,6 +83,11 @@ public final class SettingsModel {
         await requestNotificationAuthorizationIfGuardEnabled(enabled)
     }
 
+    /// Masque ou non l'icône de la barre des menus quand KeepAwake est désactivé.
+    public func setHideMenuBarIconWhenInactive(_ hide: Bool) {
+        update { $0.hideMenuBarIconWhenInactive = hide }
+    }
+
     /// Active ou désactive les notifications.
     public func setNotificationsEnabled(_ enabled: Bool) {
         update { $0.notificationsEnabled = enabled }
