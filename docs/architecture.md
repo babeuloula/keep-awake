@@ -22,3 +22,9 @@ App / Extension  ──▶  KeepAwakeCore  ◀──  KeepAwakeSystem
 ## Dépendances tierces
 
 Aucune dans l'app ni dans l'extension. Outils de build uniquement : XcodeGen et SwiftLint (installés via Homebrew).
+
+## Icône
+
+L'icône de l'app (Dock, Finder, galerie des commandes) est dessinée en code par `scripts/generate-app-icon.swift`,
+qui génère `App/Resources/Assets.xcassets/AppIcon.appiconset` : `swift scripts/generate-app-icon.swift` après une
+modification du dessin. Pas de SF Symbols, interdits dans les icônes d'app par la licence Apple.

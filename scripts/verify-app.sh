@@ -23,6 +23,9 @@ check_archs() {
 check_archs "$APP/Contents/MacOS/KeepAwake"
 check_archs "$APPEX/Contents/MacOS/KeepAwakeControl"
 
+[[ -f "$APP/Contents/Resources/AppIcon.icns" ]] || fail "Icône de l'app absente"
+echo "✅ Icône de l'app"
+
 codesign --verify --deep --strict --verbose=2 "$APP" || fail "Signature invalide"
 echo "✅ Signature valide"
 
