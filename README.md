@@ -81,8 +81,8 @@ the app again (Finder, Spotlight) shows its settings.
 the gallery, then try again.
 
 Turning the control on starts a session (and launches the app if it was not running). Its duration is
-**indefinite** by default: click the control in **Edit Controls** to pick 15 min, 30 min, 1 h, 2 h or 4 h. You can add
-several controls, one per duration.
+**indefinite** by default: macOS asks for it when you add the control, and you can change it later by clicking the
+control in **Edit Controls** (15 min, 30 min, 1 h, 2 h or 4 h). You can add several controls, one per duration.
 
 ## Settings
 
@@ -108,8 +108,7 @@ git clone https://github.com/babeuloula/keep-awake.git
 cd keep-awake
 make bootstrap        # installs XcodeGen and SwiftLint
 make build            # generates the Xcode project and builds a universal Release
-cp -R build/DerivedData/Build/Products/Release/KeepAwake.app /Applications/
-open /Applications/KeepAwake.app
+make install          # copies it to /Applications and opens it
 ```
 
 An app built on your own Mac is not quarantined: no Gatekeeper step. `make release-zip VERSION=0.1.0` builds the

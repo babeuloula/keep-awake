@@ -4,8 +4,9 @@ PROJECT      := KeepAwake.xcodeproj
 SCHEME       := KeepAwake
 DERIVED_DATA := build/DerivedData
 CONFIG       ?= Release
+LSREGISTER   := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
-.PHONY: bootstrap project build test coverage lint format l10n-check arch-check release-zip cask-lint clean
+.PHONY: bootstrap project build test coverage lint format l10n-check arch-check release-zip cask-lint install clean
 
 bootstrap: ## Installe les outils de build via Homebrew
 	brew install xcodegen swiftlint
@@ -44,6 +45,17 @@ release-zip: ## Construit l'archive distribuable : make release-zip VERSION=1.2.
 
 cask-lint: ## Vérifie le cask Homebrew (brew style + brew audit)
 	scripts/lint-cask.sh
+
+install: build ## Installe la build Release dans /Applications et la lance
+	-osascript -e 'tell application id "fr.babeuloula.keepawake" to quit'
+	rm -rf /Applications/KeepAwake.app
+	ditto $(DERIVED_DATA)/Build/Products/Release/KeepAwake.app /Applications/KeepAwake.app
+	@# ditto conserve les dates : sans `touch`, macOS garde en cache l'icône d'une ancienne copie.
+	touch /Applications/KeepAwake.app
+	@# Une seule copie connue du système : sinon la galerie des commandes peut utiliser celle du dossier de build.
+	$(LSREGISTER) -u $(DERIVED_DATA)/Build/Products/Release/KeepAwake.app
+	$(LSREGISTER) -f -R /Applications/KeepAwake.app
+	open /Applications/KeepAwake.app
 
 clean:
 	rm -rf build Packages/KeepAwakeKit/.build $(PROJECT)

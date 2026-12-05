@@ -85,7 +85,8 @@ affiche ses réglages.
 **Modifier les widgets…**, fermez la galerie, puis réessayez.
 
 Activer la commande lance une session (et lance l'app si elle était fermée). Sa durée est **illimitée** par défaut :
-cliquez sur la commande dans **Modifier les commandes** pour choisir 15 min, 30 min, 1 h, 2 h ou 4 h. Vous pouvez
+macOS la demande à l'ajout de la commande, et vous pouvez la changer ensuite en cliquant sur la commande dans
+**Modifier les commandes** (15 min, 30 min, 1 h, 2 h ou 4 h). Vous pouvez
 ajouter plusieurs commandes, une par durée.
 
 ## Réglages
@@ -112,8 +113,7 @@ git clone https://github.com/babeuloula/keep-awake.git
 cd keep-awake
 make bootstrap        # installe XcodeGen et SwiftLint
 make build            # génère le projet Xcode et compile en Release (universel)
-cp -R build/DerivedData/Build/Products/Release/KeepAwake.app /Applications/
-open /Applications/KeepAwake.app
+make install          # la copie dans /Applications et l'ouvre
 ```
 
 Une app compilée sur votre Mac n'est pas mise en quarantaine : pas d'étape Gatekeeper.
