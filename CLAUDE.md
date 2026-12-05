@@ -33,4 +33,5 @@ make build       # génère le projet et compile (Release universel par défaut)
 ## Git
 
 Une branche par ticket (`feat/KA-<n>-titre`), Conventional Commits avec l'identifiant du ticket, `main` toujours
-verte, merge après CI verte. Tag `vX.Y.Z` → workflow de release.
+verte, merge après CI verte. Tag `vX.Y.Z` → workflow de release. Le titre de PR devient le commit squashé et
+l'entrée du `CHANGELOG.md`, généré automatiquement à chaque release : ne jamais l'éditer à la main.

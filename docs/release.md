@@ -18,13 +18,26 @@ Toute version `0.x.y` ou avec un suffixe (`1.0.0-beta.1`) est publiée en **pré
 
 ```sh
 git checkout main && git pull
-# Mettre à jour CHANGELOG.md (section de la version), via une PR.
 git tag -a v0.1.0 -m "KeepAwake 0.1.0"
 git push origin v0.1.0
 ```
 
 Suivre le workflow dans l'onglet *Actions*, puis faire la recette manuelle (`docs/testing.md`) sur l'archive
 publiée.
+
+## Changelog automatique
+
+`CHANGELOG.md` n'est **jamais édité à la main**. `scripts/generate-changelog.sh` le régénère depuis l'historique de
+`main` : les titres de PR squashées (Conventional Commits) sont regroupés par version (tags `vX.Y.Z`) et par type
+(`feat` → Features, `fix` → Bug fixes, `docs` → Documentation, le reste → Maintenance), avec un lien vers chaque PR.
+
+À chaque tag, le workflow de release :
+
+1. met la section de la version dans les notes de la release GitHub ;
+2. régénère `CHANGELOG.md` et le pousse sur `main` (`docs: changelog for vX.Y.Z`). Le ruleset de `main` autorise
+   GitHub Actions à pousser directement ; tout le reste passe par une PR.
+
+Il suffit donc de donner aux PR un titre clair au format Conventional Commits.
 
 ## Construire l'archive en local
 
