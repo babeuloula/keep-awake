@@ -33,6 +33,8 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 - [ ] La commande peut s'épingler dans la barre des menus (Réglages Système → Centre de contrôle).
 - [ ] Activer la commande : `pmset -g assertions` liste deux assertions « KeepAwake », le menu affiche
       « Éveillé — illimité ».
+- [ ] Modifier les commandes → clic sur la commande : choisir « 1 heure » ; l'activer démarre une session d'une
+      heure (temps restant à côté de l'icône). Deux commandes avec des durées différentes cohabitent.
 - [ ] App quittée, activer la commande : l'app se lance et la session démarre. Si le lancement échoue, la commande
       reste à « off ».
 - [ ] Session minutée lancée depuis le menu : la commande passe à « on » ; à l'échéance, elle repasse à « off ».

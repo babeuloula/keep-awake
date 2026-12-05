@@ -21,17 +21,17 @@ public struct ControlIntentHandler: Sendable {
         self.launcher = launcher
     }
 
-    /// Traite la valeur choisie dans la commande.
+    /// Traite la valeur choisie dans la commande ; `duration` est celle de sa configuration (KA-36).
     ///
     /// - Throws: l'erreur de lancement de l'agent : l'intent échoue et la commande reste à « off ».
     @discardableResult
-    public func handle(isOn: Bool) async throws -> ControlIntentOutcome {
-        let request = ControlRequest(isOn: isOn)
+    public func handle(isOn: Bool, duration: ControlDuration = .indefinite) async throws -> ControlIntentOutcome {
+        let request = ControlRequest(isOn: isOn, duration: duration)
         if launcher.isAgentRunning() {
             sender.send(request)
             return .sentToAgent
         }
-        guard request == .activate else { return .nothingToDo }
+        guard case .activate = request else { return .nothingToDo }
         try await launcher.launchAgent(with: request)
         return .launchedAgent
     }

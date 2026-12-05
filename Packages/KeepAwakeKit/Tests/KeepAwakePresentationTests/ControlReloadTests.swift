@@ -81,7 +81,7 @@ struct ControlReloadTests {
     func simultaneousActivation() async {
         await model.start()
         async let fromMenu: Void = model.turnOn()
-        async let fromControl: Void = model.handle(.activate)
+        async let fromControl: Void = model.handle(.activate(.indefinite))
         _ = await (fromMenu, fromControl)
         #expect(await session.state.activeSession?.mode == .indefinite)
         #expect(preventer.calls == [.activate])

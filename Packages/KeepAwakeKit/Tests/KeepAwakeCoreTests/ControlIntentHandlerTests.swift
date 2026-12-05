@@ -23,8 +23,19 @@ struct ControlIntentHandlerTests {
         let launcher = FakeAgentLauncher(isRunning: false)
         let outcome = try await ControlIntentHandler(sender: sender, launcher: launcher).handle(isOn: true)
         #expect(outcome == .launchedAgent)
-        #expect(launcher.launches == [.activate])
+        #expect(launcher.launches == [.activate(.indefinite)])
         #expect(sender.sentRequests.isEmpty)
+    }
+
+    @Test("La durée de la configuration est transmise, à l'agent lancé comme au lancement")
+    func durationIsForwarded() async throws {
+        let running = FakeAgentLauncher(isRunning: true)
+        try await ControlIntentHandler(sender: sender, launcher: running).handle(isOn: true, duration: .twoHours)
+        #expect(sender.sentRequests == [.activate(.twoHours)])
+
+        let stopped = FakeAgentLauncher(isRunning: false)
+        try await ControlIntentHandler(sender: sender, launcher: stopped).handle(isOn: true, duration: .oneHour)
+        #expect(stopped.launches == [.activate(.oneHour)])
     }
 
     @Test("Agent arrêté, désactiver : rien à faire")

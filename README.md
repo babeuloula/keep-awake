@@ -80,8 +80,9 @@ the app again (Finder, Spotlight) shows its settings.
 **Control not listed?** This is a known macOS Tahoe issue: right-click the desktop, choose **Edit Widgets…**, close
 the gallery, then try again.
 
-Turning the control on starts an **indefinite** session (and launches the app if it was not running). Timers are in
-the menu bar menu.
+Turning the control on starts a session (and launches the app if it was not running). Its duration is
+**indefinite** by default: click the control in **Edit Controls** to pick 15 min, 30 min, 1 h, 2 h or 4 h. You can add
+several controls, one per duration.
 
 ## Settings
 

@@ -87,13 +87,13 @@ public final class AppModel {
         await session.stop(.user)
     }
 
-    /// Applique une demande de la commande du Centre de contrôle : activer = session illimitée, sauf si une
-    /// session (éventuellement minutée) tourne déjà.
+    /// Applique une demande de la commande du Centre de contrôle : activer = session de la durée configurée dans
+    /// la commande (illimitée par défaut), sauf si une session tourne déjà (la commande l'affichait alors activée).
     public func handle(_ request: ControlRequest) async {
         switch request {
-        case .activate:
+        case .activate(let duration):
             if await !session.state.isActive {
-                await turnOn()
+                await start(duration.mode)
             }
         case .deactivate:
             await turnOff()

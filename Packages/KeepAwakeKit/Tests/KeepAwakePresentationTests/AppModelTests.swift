@@ -130,14 +130,21 @@ struct AppModelTests {
         #expect(reloader.reloadCount == 2)
     }
 
+    @Test("Demande d'une commande configurée sur 1 h : session minutée d'une heure")
+    func controlRequestWithDuration() async {
+        await model.start()
+        await model.handle(.activate(.oneHour))
+        #expect(await session.state.activeSession?.mode == TimerPreset.oneHour.mode)
+    }
+
     @Test("Demandes de la commande : activer = illimité, sans remplacer une session minutée")
     func controlRequests() async {
         await model.start()
-        await model.handle(.activate)
+        await model.handle(.activate(.indefinite))
         #expect(await session.state.activeSession?.mode == .indefinite)
 
         await model.turnOn(for: .twoHours)
-        await model.handle(.activate)
+        await model.handle(.activate(.indefinite))
         #expect(await session.state.activeSession?.mode == TimerPreset.twoHours.mode)
 
         await model.handle(.deactivate)
