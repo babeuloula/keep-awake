@@ -1,99 +1,99 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "1. Open Control Center and choose Edit Controls.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. Ouvrez le Centre de contrôle et choisissez Modifier les commandes."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "1. Open Control Center and choose Edit Controls." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Ouvrez le Centre de contrôle et choisissez Modifier les commandes."
           }
         }
       }
     },
-    "2. Search for KeepAwake and add “Stay Awake”.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. Cherchez KeepAwake et ajoutez « Rester éveillé »."
+    "2. Search for KeepAwake and add “Stay Awake”." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Cherchez KeepAwake et ajoutez « Rester éveillé »."
           }
         }
       }
     },
-    "3. You can also pin it to the menu bar.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3. Vous pouvez aussi l'épingler dans la barre des menus."
+    "3. You can also pin it to the menu bar." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Vous pouvez aussi l'épingler dans la barre des menus."
           }
         }
       }
     },
-    "About": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À propos"
+    "About" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
           }
         }
       }
     },
-    "Add the control": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter la commande"
+    "Add the control" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter la commande"
           }
         }
       }
     },
-    "Allow KeepAwake in System Settings → General → Login Items.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autorisez KeepAwake dans Réglages Système → Général → Ouverture."
+    "Allow KeepAwake in System Settings → General → Login Items." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez KeepAwake dans Réglages Système → Général → Ouverture."
           }
         }
       }
     },
-    "Awake — %lld minutes left": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Awake — %lld minute left"
+    "Awake — %lld minutes left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Awake — %lld minute left"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Awake — %lld minutes left"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Awake — %lld minutes left"
                 }
               }
             }
           }
         },
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Éveillé — encore %lld minute"
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Éveillé — encore %lld minute"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Éveillé — encore %lld minutes"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Éveillé — encore %lld minutes"
                 }
               }
             }
@@ -101,256 +101,300 @@
         }
       }
     },
-    "Awake — indefinitely": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éveillé — illimité"
+    "Awake — indefinitely" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé — illimité"
           }
         }
       }
     },
-    "Couldn't keep your Mac awake.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de maintenir le Mac éveillé."
+    "Couldn't keep your Mac awake." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de maintenir le Mac éveillé."
           }
         }
       }
     },
-    "Get Started": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commencer"
+    "Developer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Développeur"
           }
         }
       }
     },
-    "GitHub repository": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dépôt GitHub"
+    "Get Started" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
           }
         }
       }
     },
-    "KeepAwake keeps your Mac and display awake while a long task runs, without administrator rights.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KeepAwake garde le Mac et l'écran éveillés pendant une tâche longue, sans droits administrateur."
+    "GitHub repository" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépôt GitHub"
           }
         }
       }
     },
-    "KeepAwake: awake": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KeepAwake : éveillé"
+    "KeepAwake keeps your Mac and display awake while a long task runs, without administrator rights." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake garde le Mac et l'écran éveillés pendant une tâche longue, sans droits administrateur."
           }
         }
       }
     },
-    "KeepAwake: normal sleep": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KeepAwake : veille normale"
+    "KeepAwake: awake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake : éveillé"
           }
         }
       }
     },
-    "Launch at login": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancer à l'ouverture de session"
+    "KeepAwake: normal sleep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KeepAwake : veille normale"
           }
         }
       }
     },
-    "Normal sleep": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veille normale"
+    "Launch at login" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer à l'ouverture de session"
           }
         }
       }
     },
-    "Not listed? Right-click the desktop, choose Edit Widgets…, then try again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elle n'apparaît pas ? Faites un clic droit sur le bureau, choisissez Modifier les widgets…, puis réessayez."
+    "macOS refused to change this setting." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS a refusé de modifier ce réglage."
           }
         }
       }
     },
-    "Notify when a session stops on its own": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notifier quand une session s'arrête d'elle-même"
+    "Normal sleep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veille normale"
           }
         }
       }
     },
-    "Quit KeepAwake": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitter KeepAwake"
+    "Not listed? Right-click the desktop, choose Edit Widgets…, then try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle n'apparaît pas ? Faites un clic droit sur le bureau, choisissez Modifier les widgets…, puis réessayez."
           }
         }
       }
     },
-    "Safeguards": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garde-fous"
+    "Notify when a session stops on its own" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifier quand une session s'arrête d'elle-même"
           }
         }
       }
     },
-    "Settings…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglages…"
+    "Quit KeepAwake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter KeepAwake"
           }
         }
       }
     },
-    "Show Welcome Window…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher la fenêtre de bienvenue…"
+    "Safeguards" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde-fous"
           }
         }
       }
     },
-    "Stop when the battery is low": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrêter quand la batterie est faible"
+    "Settings…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages…"
           }
         }
       }
     },
-    "Stop when the session is locked": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrêter au verrouillage de la session"
+    "Show Welcome Window…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la fenêtre de bienvenue…"
           }
         }
       }
     },
-    "Threshold: %lld %%": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seuil : %lld %%"
+    "Simulate Low Battery" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simuler une batterie faible"
           }
         }
       }
     },
-    "Turn Off": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactiver"
+    "Simulate Session Lock" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simuler un verrouillage"
           }
         }
       }
     },
-    "Turn On": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activer"
+    "Start a 10-Second Timer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer un minuteur de 10 secondes"
           }
         }
       }
     },
-    "Turn On For": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activer pendant"
+    "Stop when the battery is low" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter quand la batterie est faible"
           }
         }
       }
     },
-    "Unavailable on a Mac without a battery.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indisponible sur un Mac sans batterie."
+    "Stop when the session is locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter au verrouillage de la session"
           }
         }
       }
     },
-    "Version": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
+    "Threshold: %lld %%" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuil : %lld %%"
           }
         }
       }
     },
-    "Welcome to KeepAwake": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bienvenue dans KeepAwake"
+    "Turn Off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver"
           }
         }
       }
     },
-    "macOS refused to change this setting.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS a refusé de modifier ce réglage."
+    "Turn On" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer"
+          }
+        }
+      }
+    },
+    "Turn On For" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer pendant"
+          }
+        }
+      }
+    },
+    "Unavailable on a Mac without a battery." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible sur un Mac sans batterie."
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "Welcome to KeepAwake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue dans KeepAwake"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

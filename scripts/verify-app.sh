@@ -30,3 +30,9 @@ echo "✅ Signature valide"
 codesign -d --entitlements - --xml "$APPEX" 2>/dev/null | grep -q "com.apple.security.app-sandbox" \
     || fail "L'extension n'a pas l'entitlement app-sandbox"
 echo "✅ Extension sandboxée"
+
+# Le menu développeur (KA-28) ne doit jamais être compilé dans une build distribuée.
+if [[ "${ALLOW_DEBUG_MENU:-0}" != "1" ]] && strings -a "$APP/Contents/MacOS/KeepAwake" | grep -q "DeveloperMenu"; then
+    fail "Le menu développeur est présent dans la build"
+fi
+echo "✅ Pas de menu développeur"

@@ -39,6 +39,10 @@ struct MenuContent: View {
             }
         }
 
+        #if DEBUG
+            DeveloperMenu(model: model)
+        #endif
+
         Divider()
 
         SettingsLink {
@@ -68,3 +72,18 @@ struct StatusText: View {
         }
     }
 }
+
+#if DEBUG
+    /// Sous-menu « Développeur » : présent uniquement dans les builds debug (vérifié en CI sur la release).
+    struct DeveloperMenu: View {
+        let model: AppModel
+
+        var body: some View {
+            Menu("Developer") {
+                Button("Start a 10-Second Timer") { Task { await model.debugStartShortTimer() } }
+                Button("Simulate Low Battery") { Task { await model.debugSimulateStop(.lowBattery) } }
+                Button("Simulate Session Lock") { Task { await model.debugSimulateStop(.sessionLocked) } }
+            }
+        }
+    }
+#endif
