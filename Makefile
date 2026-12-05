@@ -5,7 +5,7 @@ SCHEME       := KeepAwake
 DERIVED_DATA := build/DerivedData
 CONFIG       ?= Release
 
-.PHONY: bootstrap project build test coverage lint format l10n-check arch-check release-zip clean
+.PHONY: bootstrap project build test coverage lint format l10n-check arch-check release-zip cask-lint clean
 
 bootstrap: ## Installe les outils de build via Homebrew
 	brew install xcodegen swiftlint
@@ -41,6 +41,9 @@ arch-check: ## Vérifie que KeepAwakeCore n'importe que Foundation
 
 release-zip: ## Construit l'archive distribuable : make release-zip VERSION=1.2.3
 	scripts/package-release.sh $(VERSION)
+
+cask-lint: ## Vérifie le cask Homebrew (brew style + brew audit)
+	scripts/lint-cask.sh
 
 clean:
 	rm -rf build Packages/KeepAwakeKit/.build $(PROJECT)
