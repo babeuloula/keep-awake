@@ -80,7 +80,10 @@ struct SettingsView: View {
                 if let url = Self.repositoryURL {
                     Link("GitHub repository", destination: url)
                 }
-                Button("Show Welcome Window…") { openWindow(id: WelcomeWindow.id) }
+                Button("Show Welcome Window…") {
+                    openWindow(id: WelcomeWindow.id)
+                    WindowPresenter.bringToFront()
+                }
             }
         }
         .formStyle(.grouped)

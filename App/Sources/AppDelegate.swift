@@ -26,6 +26,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Task { await environment.start() }
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: nil,
+            queue: .main
+        ) { notification in
+            guard let window = notification.object as? NSWindow else { return }
+            MainActor.assumeIsolated { WindowPresenter.windowWillClose(window) }
+        }
     }
 
     /// URL `keepawake://…` : la commande a lancé l'app pour lui transmettre une demande (ADR 0006).

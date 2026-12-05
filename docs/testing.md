@@ -22,6 +22,8 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
       les réglages (« Afficher la fenêtre de bienvenue… »).
 - [ ] L'icône apparaît dans la barre des menus, pas d'icône dans le Dock.
 - [ ] Relancer l'app déjà ouverte (Finder, Spotlight) ouvre la fenêtre de réglages au premier plan.
+- [ ] Menu → Réglages… avec plusieurs écrans et bureaux : la fenêtre s'ouvre devant, sur l'écran et le bureau
+      actifs ; une icône KeepAwake apparaît dans le Dock (⌘⇥ possible) et disparaît à la fermeture de la fenêtre.
 - [ ] Lancer une seconde fois le binaire (`/Applications/KeepAwake.app/Contents/MacOS/KeepAwake`) : une seule
       instance reste, ses réglages s'ouvrent.
 - [ ] Menu : « Activer », « Désactiver », « Activer pendant » (15 min → 4 h), temps restant au pluriel correct.

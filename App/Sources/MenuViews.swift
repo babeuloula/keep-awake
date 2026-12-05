@@ -15,6 +15,7 @@ struct MenuBarLabel: View {
 /// Contenu du menu (spec §4).
 struct MenuContent: View {
     let model: AppModel
+    let settingsOpener: SettingsOpener
 
     var body: some View {
         StatusText(status: model.status)
@@ -45,10 +46,9 @@ struct MenuContent: View {
 
         Divider()
 
-        SettingsLink {
-            Text("Settings…")
-        }
-        .keyboardShortcut(",")
+        // Pas de `SettingsLink` : il ouvre la fenêtre sans activer l'app, qui reste alors derrière (KA-37).
+        Button("Settings…") { settingsOpener.requestOpen() }
+            .keyboardShortcut(",")
 
         Button("Quit KeepAwake") {
             NSApplication.shared.terminate(nil)
