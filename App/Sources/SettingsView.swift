@@ -9,6 +9,7 @@ struct SettingsView: View {
     let showWelcome: () -> Void
 
     private static let repositoryURL = URL(string: "https://github.com/babeuloula/keep-awake")
+    private static let donationURL = URL(string: "https://www.paypal.com/paypalme/jeremyreynaud")
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
@@ -90,6 +91,10 @@ struct SettingsView: View {
                 LabeledContent("Version", value: version)
                 if let url = Self.repositoryURL {
                     Link("GitHub repository", destination: url)
+                }
+                // Simple lien ouvert dans le navigateur : l'app elle-même n'accède jamais au réseau.
+                if let url = Self.donationURL {
+                    Link("Make a donation (PayPal)", destination: url)
                 }
                 Button("Show Welcome Window…", action: showWelcome)
             }
