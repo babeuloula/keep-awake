@@ -28,7 +28,8 @@ struct UserDefaultsSettingsStoreTests {
             lowBatteryThreshold: 25,
             lockGuardEnabled: true,
             notificationsEnabled: false,
-            onboardingDone: true
+            onboardingDone: true,
+            hideMenuBarIconWhenInactive: false
         )
         store.save(settings)
         #expect(store.load() == settings)

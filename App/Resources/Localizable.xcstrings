@@ -152,6 +152,26 @@
         }
       }
     },
+    "Hide the menu bar icon when KeepAwake is off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer l'icône de la barre des menus quand KeepAwake est désactivé"
+          }
+        }
+      }
+    },
+    "Its menu bar icon only shows while KeepAwake is on. Open the app again to show its settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son icône n'apparaît dans la barre des menus que lorsque KeepAwake est activé. Rouvrez l'app pour afficher ses réglages."
+          }
+        }
+      }
+    },
     "KeepAwake keeps your Mac and display awake while a long task runs, without administrator rights." : {
       "localizations" : {
         "fr" : {
@@ -162,12 +182,63 @@
         }
       }
     },
+    "KeepAwake Settings" : {
+      "comment" : "Titre de la fenêtre de réglages.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages KeepAwake"
+          }
+        }
+      }
+    },
     "KeepAwake: awake" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "KeepAwake : éveillé"
+          }
+        }
+      }
+    },
+    "KeepAwake: awake, %lld minutes left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "KeepAwake: awake, %lld minute left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "KeepAwake: awake, %lld minutes left"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "KeepAwake : éveillé, encore %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "KeepAwake : éveillé, encore %lld minutes"
+                }
+              }
+            }
           }
         }
       }
@@ -228,6 +299,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifier quand une session s'arrête d'elle-même"
+          }
+        }
+      }
+    },
+    "Open KeepAwake again (Finder, Spotlight) to show these settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrez KeepAwake (Finder, Spotlight) pour afficher ces réglages."
           }
         }
       }
@@ -386,6 +467,7 @@
       }
     },
     "Welcome to KeepAwake" : {
+      "comment" : "Titre de la fenêtre de bienvenue.",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

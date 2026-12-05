@@ -1,29 +1,32 @@
+import KeepAwakePresentation
 import SwiftUI
 
 /// Point d'entrée de l'app agent : une icône dans la barre des menus, sans icône dans le Dock
-/// (`LSUIElement`).
+/// (`LSUIElement`). Les fenêtres (réglages, bienvenue) sont gérées par `WindowPresenter`.
 @main
 struct KeepAwakeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            MenuContent(model: appDelegate.environment.model, settingsOpener: appDelegate.settingsOpener)
+        MenuBarExtra(isInserted: isIconInserted) {
+            MenuContent(model: appDelegate.environment.model) { appDelegate.windows.show(.settings) }
         } label: {
             MenuBarLabel(model: appDelegate.environment.model)
-                .modifier(OpenSettingsOnRequest(opener: appDelegate.settingsOpener))
-                .modifier(ShowWelcomeAtLaunch(model: appDelegate.environment.onboardingModel))
         }
         .menuBarExtraStyle(.menu)
+    }
 
-        Window("Welcome to KeepAwake", id: WelcomeWindow.id) {
-            WelcomeView(model: appDelegate.environment.onboardingModel)
-        }
-        .windowResizability(.contentSize)
-        .defaultLaunchBehavior(.suppressed)
-
-        Settings {
-            SettingsView(model: appDelegate.environment.settingsModel)
-        }
+    /// Icône affichée selon l'état de la session et le réglage « masquer quand désactivé » (KA-34).
+    private var isIconInserted: Binding<Bool> {
+        let environment = appDelegate.environment
+        return Binding(
+            get: {
+                MenuBarVisibility.isIconVisible(
+                    state: environment.model.state,
+                    hideWhenInactive: environment.settingsModel.settings.hideMenuBarIconWhenInactive
+                )
+            },
+            set: { _ in }
+        )
     }
 }

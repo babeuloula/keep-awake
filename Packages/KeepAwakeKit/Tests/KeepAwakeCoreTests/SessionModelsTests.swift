@@ -73,6 +73,7 @@ struct UserSettingsTests {
         #expect(settings.lockGuardEnabled == false)
         #expect(settings.notificationsEnabled == true)
         #expect(settings.onboardingDone == false)
+        #expect(settings.hideMenuBarIconWhenInactive == true)
     }
 
     @Test("Le seuil batterie est borné entre 5 et 50 %", arguments: [(0, 5), (5, 5), (27, 27), (50, 50), (90, 50)])

@@ -20,7 +20,9 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 - [ ] Premier lancement : la fenêtre de bienvenue s'affiche (principe, étapes d'ajout de la commande,
       contournement, lancement à la connexion proposé) ; elle ne revient plus ensuite et reste accessible depuis
       les réglages (« Afficher la fenêtre de bienvenue… »).
-- [ ] L'icône apparaît dans la barre des menus, pas d'icône dans le Dock.
+- [ ] Réglage par défaut : pas d'icône dans la barre des menus au repos ; elle apparaît pendant une session
+      (commande, menu) avec le temps restant à côté pour une session minutée, et disparaît à l'arrêt. Réglage
+      désactivé : l'icône reste visible. Pas d'icône dans le Dock hors fenêtre ouverte.
 - [ ] Relancer l'app déjà ouverte (Finder, Spotlight) ouvre la fenêtre de réglages au premier plan.
 - [ ] Menu → Réglages… avec plusieurs écrans et bureaux : la fenêtre s'ouvre devant, sur l'écran et le bureau
       actifs ; une icône KeepAwake apparaît dans le Dock (⌘⇥ possible) et disparaît à la fermeture de la fenêtre.
