@@ -1,63 +1,106 @@
+# Release (même principe que PhotoSwipe).
+#
+# Lancer à la main depuis main : Actions → Release → Run workflow, avec la version vX.Y.Z (ou vX.Y.Z-suffixe pour
+# une préversion ; toute version 0.x est aussi une préversion). La release ne part que si la CI de ce commit de main
+# est terminée et verte : tests et qualité ne sont pas relancés.
+#
+# 1. Branche release/vX.Y.Z avec CHANGELOG.md régénéré depuis les titres de PR (scripts/generate-changelog.sh).
+# 2. Archive universelle signée ad hoc (scripts/package-release.sh), vérifiée.
+# 3. Tag vX.Y.Z sur le commit du changelog, release GitHub : instructions d'installation + section du changelog,
+#    archive et somme SHA-256. Si une étape échoue avant, rien n'est tagué ni publié.
+# 4. Cask Homebrew généré et poussé sur babeuloula/homebrew-tap (clé de déploiement HOMEBREW_TAP_DEPLOY_KEY).
+# 5. PR release/vX.Y.Z → main ouverte avec KEEPAWAKE_RELEASE_TOKEN et mergée tout de suite (contournement admin :
+#    elle ne contient que le changelog, déjà vérifié). Sans ce jeton, la PR est ouverte par le workflow et se merge
+#    à la main.
+#
+# Secrets (Settings → Secrets and variables → Actions) :
+#   HOMEBREW_TAP_DEPLOY_KEY  clé SSH de déploiement en écriture sur babeuloula/homebrew-tap uniquement
+#   KEEPAWAKE_RELEASE_TOKEN  jeton personnel à grain fin, dépôt keep-awake seul : Contents et Pull requests en
+#                            écriture. Une PR ouverte par GITHUB_TOKEN ne peut pas être mergée sans la CI.
+# Réglage, pour le cas sans jeton : « Allow GitHub Actions to create and approve pull requests »
+# (Settings → Actions → General).
 name: Release
 
-# Pousser un tag vX.Y.Z (ou vX.Y.Z-suffixe pour une préversion) publie une release GitHub
-# avec l'archive universelle signée ad hoc et sa somme SHA-256.
-# Lancé à la main (workflow_dispatch), il construit l'archive sans rien publier : répétition à blanc.
 on:
-  push:
-    tags: ["v*.*.*"]
   workflow_dispatch:
     inputs:
       version:
-        description: "Version à construire (X.Y.Z), sans publication"
+        description: "Version à publier, par exemple v1.2.0"
         required: true
-        default: "0.0.0-dryrun"
+        type: string
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.version }}
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+  actions: read  # lecture des runs de la CI de main
 
 jobs:
-  ci:
-    name: CI
-    uses: ./.github/workflows/ci.yml
-
   release:
     name: Publication
-    needs: ci
     runs-on: macos-26
-    timeout-minutes: 30
-    permissions:
-      contents: write
+    timeout-minutes: 45
     outputs:
       version: ${{ steps.version.outputs.version }}
-      sha256: ${{ steps.notes.outputs.sha256 }}
+      sha256: ${{ steps.publish.outputs.sha256 }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.version }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0  # historique et tags complets pour le changelog
-
       - name: Version
         id: version
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            version="$INPUT_VERSION"
-          else
-            version="${GITHUB_REF_NAME#v}"
-          fi
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Version invalide : $version (attendu : X.Y.Z ou X.Y.Z-suffixe)"
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Lancer ce workflow depuis main."
             exit 1
           fi
-          # Tant que l'app n'est pas en 1.0.0, ou si la version a un suffixe, c'est une préversion.
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::La version doit ressembler à v1.2.0 (ou v1.2.0-beta.1), reçu « $TAG »."
+            exit 1
+          fi
+          version="${TAG#v}"
           if [[ "$version" == *-* || "$version" == 0.* ]]; then prerelease=true; else prerelease=false; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      # Le commit de release n'ajoute que CHANGELOG.md : on exige une CI verte sur ce commit de main au lieu de la
+      # relancer.
+      - name: CI de main verte
+        run: |
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push \
+            --commit "$GITHUB_SHA" --limit 1 --json status,conclusion,url \
+            --jq '.[0] // empty | "\(.status) \(if (.conclusion // "") == "" then "none" else .conclusion end) \(.url)"')
+          read -r status conclusion url <<<"${run:-none none none}"
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "::error::La CI de main ($GITHUB_SHA) doit être verte avant une release (état : $status, conclusion : $conclusion, run : $url)."
+            exit 1
+          fi
+          echo "CI de main verte : $url"
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # historique et tags complets pour le changelog
+          fetch-tags: true
+
+      - name: Version inédite
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git ls-remote --exit-code origin "refs/heads/release/$TAG" >/dev/null; then
+            echo "::error::$TAG ou release/$TAG existe déjà."
+            exit 1
+          fi
+
+      - name: Changelog sur release/${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "release/$TAG"
+          scripts/generate-changelog.sh --release "$TAG" > CHANGELOG.md
+          git add CHANGELOG.md
+          git commit --allow-empty -m "docs(release): changelog for $TAG"
+          git tag -a "$TAG" -m "KeepAwake ${TAG#v}"
 
       - name: Outils
         run: brew install xcodegen
@@ -65,53 +108,38 @@ jobs:
       - name: Archive universelle signée ad hoc
         run: scripts/package-release.sh "${{ steps.version.outputs.version }}"
 
-      - name: Notes de version
-        id: notes
+      # Tout est publié à la fin, une fois l'archive vérifiée : un échec plus tôt ne laisse rien.
+      - name: Tag et release GitHub
+        id: publish
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          sha256="$(cut -d ' ' -f 1 "build/release/KeepAwake-$VERSION.zip.sha256")"
-          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
-          cat > build/release/notes.md <<NOTES
-          ## Install
-
-          1. Download \`KeepAwake-$VERSION.zip\`, unzip it and drag **KeepAwake.app** to \`/Applications\`.
-          2. The app is *ad hoc* signed (not notarized by Apple): on first launch, allow it in
-             **System Settings → Privacy & Security → Open Anyway**, or run
-             \`xattr -dr com.apple.quarantine /Applications/KeepAwake.app\`.
-          3. Add the control: **Control Center → Edit Controls → KeepAwake**.
-
-          Requires macOS 26 Tahoe or later (Apple Silicon and Intel).
-          🇫🇷 Instructions en français : [README.fr.md](https://github.com/babeuloula/keep-awake/blob/main/README.fr.md).
-
-          SHA-256: \`$sha256\`
-
-          NOTES
-          # Changements depuis la version précédente, générés depuis les titres de PR (Conventional Commits).
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            scripts/generate-changelog.sh --section "$GITHUB_REF_NAME" | tail -n +2 >> build/release/notes.md
-          fi
-
-      - name: Archive de la répétition à blanc
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: KeepAwake-${{ steps.version.outputs.version }}
-          path: |
-            build/release/KeepAwake-*.zip
-            build/release/KeepAwake-*.zip.sha256
-            build/release/notes.md
-
-      - name: Release GitHub
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
+          sha256="$(cut -d ' ' -f 1 "build/release/KeepAwake-$VERSION.zip.sha256")"
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Install"
+            echo
+            echo '```sh'
+            echo "brew install --cask babeuloula/tap/keepawake"
+            echo '```'
+            echo
+            echo "Or download \`KeepAwake-$VERSION.zip\`, unzip it and drag **KeepAwake.app** to \`/Applications\`. The app is"
+            echo "*ad hoc* signed (not notarized by Apple): on first launch, allow it in **System Settings → Privacy & Security"
+            echo "→ Open Anyway**, or run \`xattr -dr com.apple.quarantine /Applications/KeepAwake.app\`. Then add the control:"
+            echo "**Control Center → Edit Controls → KeepAwake**."
+            echo
+            echo "Requires macOS 26 Tahoe or later (Apple Silicon and Intel). 🇫🇷 Instructions en français :"
+            echo "[README.fr.md](https://github.com/babeuloula/keep-awake/blob/main/README.fr.md)."
+            echo
+            echo "SHA-256: \`$sha256\`"
+            echo
+            scripts/generate-changelog.sh --section "$TAG" | tail -n +2
+          } > build/release/notes.md
           flags=()
           [[ "$PRERELEASE" == "true" ]] && flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" \
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" \
             "build/release/KeepAwake-$VERSION.zip" \
             "build/release/KeepAwake-$VERSION.zip.sha256" \
             --title "KeepAwake $VERSION" \
@@ -119,10 +147,31 @@ jobs:
             --verify-tag \
             "${flags[@]}"
 
+      # La release est publiée : une PR impossible à ouvrir ou à merger ne la fait pas échouer.
+      - name: PR du changelog vers main
+        continue-on-error: true
+        env:
+          RELEASE_TOKEN: ${{ secrets.KEEPAWAKE_RELEASE_TOKEN }}
+        run: |
+          git push origin "release/$TAG"
+          title="docs(release): changelog for $TAG"
+          body="Release $TAG : CHANGELOG.md régénéré. Le tag $TAG pointe sur le commit de cette PR."
+          if [ -n "$RELEASE_TOKEN" ]; then
+            url=$(GH_TOKEN="$RELEASE_TOKEN" gh pr create --base main --head "release/$TAG" --title "$title" --body "$body") \
+              || { echo "::warning::PR impossible à ouvrir : ouvrir release/$TAG → main à la main."; exit 1; }
+            # Contournement admin : la PR ne contient que le changelog, inutile d'attendre la CI.
+            GH_TOKEN="$RELEASE_TOKEN" gh pr merge "$url" --squash --admin --delete-branch \
+              || { echo "::warning::Merge impossible de $url : la merger à la main."; exit 1; }
+            echo "Changelog mergé : $url"
+          else
+            echo "::warning::KEEPAWAKE_RELEASE_TOKEN absent : la PR du changelog est à merger à la main (voir release.yml)."
+            gh pr create --base main --head "release/$TAG" --title "$title" --body "$body" \
+              || { echo "::warning::PR impossible à ouvrir : ouvrir release/$TAG → main à la main."; exit 1; }
+          fi
+
   homebrew:
     name: Tap Homebrew
     needs: release
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -152,34 +201,3 @@ jobs:
           fi
           git commit -m "keepawake $VERSION"
           git push origin HEAD
-
-  changelog:
-    name: Changelog
-    needs: release
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main
-          fetch-depth: 0
-
-      # CHANGELOG.md est entièrement régénéré depuis l'historique : il n'est jamais édité à la main.
-      # GitHub Actions est autorisé à pousser sur `main` par le ruleset (docs/release.md).
-      - name: Mise à jour de CHANGELOG.md
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          scripts/generate-changelog.sh > CHANGELOG.md
-          if git diff --quiet -- CHANGELOG.md; then
-            echo "CHANGELOG.md déjà à jour"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md
-          git commit -m "docs: changelog for v$VERSION"
-          git push origin HEAD:main

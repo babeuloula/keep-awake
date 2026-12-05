@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Génère le changelog à partir des commits de `main` (titres de PR squashées, au format Conventional Commits).
 #
-#   scripts/generate-changelog.sh                 # CHANGELOG.md complet, sur la sortie standard
-#   scripts/generate-changelog.sh --section v1.2.0  # section d'une version (notes de release)
+#   scripts/generate-changelog.sh                     # CHANGELOG.md complet, sur la sortie standard
+#   scripts/generate-changelog.sh --section v1.2.0      # section d'une version déjà taguée
+#   scripts/generate-changelog.sh --release v1.2.0      # CHANGELOG.md complet, HEAD considéré comme v1.2.0
+#   scripts/generate-changelog.sh --release-section v1.2.0  # section de la version en cours de publication
 #
 # Regroupement : feat → Features, fix → Bug fixes, docs → Documentation, le reste → Maintenance.
 # Les commits du changelog lui-même sont ignorés.
@@ -10,9 +12,18 @@ set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/babeuloula/keep-awake}"
 
-# Versions publiées, de la plus récente à la plus ancienne.
+# Version en cours de publication (pas encore taguée) : elle couvre les commits jusqu'à HEAD.
+NEXT_TAG=""
+
+# Versions, de la plus récente à la plus ancienne.
 tags() {
-    git tag --list 'v*' --sort=-v:refname
+    [[ -n "$NEXT_TAG" ]] && echo "$NEXT_TAG"
+    git tag --list 'v*' --sort=-v:refname | grep -vxF "${NEXT_TAG:-__none__}" || true
+}
+
+# Révision git d'une version.
+rev() {
+    if [[ "$1" == "$NEXT_TAG" ]]; then echo HEAD; else echo "$1"; fi
 }
 
 # Tag qui précède `$1`, vide pour la première version.
@@ -31,7 +42,7 @@ previous_tag() {
 entries() {
     local range="$1" types="$2"
     git log "$range" --no-merges --format='%s' \
-        | grep -Ev '^docs(\(changelog\))?: (update )?changelog' \
+        | grep -Ev '^docs(\((changelog|release)\))?: (update )?changelog' \
         | grep -E "^(${types})(\([^)]*\))?!?: " \
         | sed -E "s/^[a-z]+(\([^)]*\))?!?: //" \
         | sed -E "s#\(\#([0-9]+)\)#([\#\1](${REPO_URL}/pull/\1))#g" \
@@ -41,8 +52,8 @@ entries() {
 section() {
     local tag="$1" previous range date
     previous="$(previous_tag "$tag")"
-    range="${previous:+$previous..}$tag"
-    date="$(git log -1 --format=%cs "$tag")"
+    range="${previous:+$previous..}$(rev "$tag")"
+    if [[ "$tag" == "$NEXT_TAG" ]]; then date="$(date -u +%Y-%m-%d)"; else date="$(git log -1 --format=%cs "$tag")"; fi
 
     echo "## [${tag#v}](${REPO_URL}/releases/tag/${tag}) - ${date}"
     local title types body other
@@ -70,8 +81,10 @@ HEADER
     done < <(tags)
 }
 
-if [[ "${1:-}" == "--section" ]]; then
-    section "${2:?Usage: $0 --section vX.Y.Z}"
-else
-    full
-fi
+case "${1:-}" in
+    --section) section "${2:?Usage: $0 --section vX.Y.Z}" ;;
+    --release) NEXT_TAG="${2:?Usage: $0 --release vX.Y.Z}"; full ;;
+    --release-section) NEXT_TAG="${2:?Usage: $0 --release-section vX.Y.Z}"; section "$NEXT_TAG" ;;
+    "") full ;;
+    *) echo "Usage: $0 [--section|--release|--release-section vX.Y.Z]" >&2; exit 2 ;;
+esac
