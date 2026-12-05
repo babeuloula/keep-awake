@@ -8,7 +8,7 @@ struct KeepAwakeApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(model: appDelegate.environment.model)
+            MenuContent(model: appDelegate.environment.model, settingsOpener: appDelegate.settingsOpener)
         } label: {
             MenuBarLabel(model: appDelegate.environment.model)
                 .modifier(OpenSettingsOnRequest(opener: appDelegate.settingsOpener))

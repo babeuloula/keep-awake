@@ -21,9 +21,8 @@ struct OpenSettingsOnRequest: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onChange(of: opener.requestCount) {
-            // Une app agent n'est pas au premier plan : sans activation, la fenêtre resterait derrière.
-            NSApplication.shared.activate()
             openSettings()
+            WindowPresenter.bringToFront()
         }
     }
 }

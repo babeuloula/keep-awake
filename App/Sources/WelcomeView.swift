@@ -56,8 +56,8 @@ struct ShowWelcomeAtLaunch: ViewModifier {
     func body(content: Content) -> some View {
         content.task {
             guard model.shouldShowAtLaunch else { return }
-            NSApplication.shared.activate()
             openWindow(id: WelcomeWindow.id)
+            WindowPresenter.bringToFront()
         }
     }
 }
