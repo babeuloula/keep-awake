@@ -66,17 +66,18 @@ jobs:
         run: |
           sha256="$(cut -d ' ' -f 1 "build/release/KeepAwake-$VERSION.zip.sha256")"
           cat > build/release/notes.md <<NOTES
-          ## Installation
+          ## Install
 
-          1. Télécharger \`KeepAwake-$VERSION.zip\`, le décompresser et glisser **KeepAwake.app** dans \`/Applications\`.
-          2. L'app est signée *ad hoc* (pas de notarisation Apple) : au premier lancement, autoriser l'ouverture dans
-             **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**, ou lancer
+          1. Download \`KeepAwake-$VERSION.zip\`, unzip it and drag **KeepAwake.app** to \`/Applications\`.
+          2. The app is *ad hoc* signed (not notarized by Apple): on first launch, allow it in
+             **System Settings → Privacy & Security → Open Anyway**, or run
              \`xattr -dr com.apple.quarantine /Applications/KeepAwake.app\`.
-          3. Ajouter la commande : **Centre de contrôle → Modifier les commandes → KeepAwake**.
+          3. Add the control: **Control Center → Edit Controls → KeepAwake**.
 
-          Nécessite macOS 26 Tahoe ou plus récent (Apple Silicon et Intel).
+          Requires macOS 26 Tahoe or later (Apple Silicon and Intel).
+          🇫🇷 Instructions en français : [README.fr.md](https://github.com/babeuloula/keep-awake/blob/main/README.fr.md).
 
-          SHA-256 : \`$sha256\`
+          SHA-256: \`$sha256\`
           NOTES
 
       - name: Archive de la répétition à blanc
