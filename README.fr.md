@@ -148,6 +148,10 @@ Si vous aviez activé le lancement à l'ouverture de session, il disparaît avec
   KeepAwake`) et qu'aucun garde-fou ne l'a coupée (une notification l'indique).
 - **Journaux** : `log stream --predicate 'subsystem BEGINSWITH "fr.babeuloula.keepawake"'`.
 
+## Soutenir
+
+Si KeepAwake vous est utile, vous pouvez [faire un don sur PayPal](https://www.paypal.com/paypalme/jeremyreynaud).
+
 ## Contribuer
 
 Spécification : [SPEC.md](SPEC.md) · Architecture : [docs/architecture.md](docs/architecture.md) ·

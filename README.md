@@ -141,6 +141,10 @@ Launch at login, if enabled, goes away with the app.
   that no safeguard stopped it (a notification tells you).
 - **Logs**: `log stream --predicate 'subsystem BEGINSWITH "fr.babeuloula.keepawake"'`.
 
+## Support
+
+If KeepAwake is useful to you, you can [make a donation on PayPal](https://www.paypal.com/paypalme/jeremyreynaud).
+
 ## Contributing
 
 Specification and design docs are written in French: [SPEC.md](SPEC.md) · [Architecture](docs/architecture.md) ·
