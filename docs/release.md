@@ -36,7 +36,17 @@ make release-zip VERSION=0.1.0
 ## Signature
 
 Ad hoc, sans compte Apple Developer : voir [ADR 0003](decisions/0003-ad-hoc-signing-and-gatekeeper.md).
-Le tap Homebrew (cask) viendra plus tard (Epic 8).
+## Homebrew
+
+Après la release, le job **Tap Homebrew** génère le cask (`scripts/render-cask.sh`, à partir de
+`packaging/homebrew/keepawake.rb.template`) avec la version et la somme SHA-256, puis le pousse sur
+[babeuloula/homebrew-tap](https://github.com/babeuloula/homebrew-tap) (commit `keepawake X.Y.Z`).
+
+- Accès : clé de déploiement SSH en écriture sur le seul dépôt du tap ; sa clé privée est le secret
+  `HOMEBREW_TAP_DEPLOY_KEY` de ce dépôt. Pour la renouveler : générer une paire `ssh-keygen -t ed25519`, remplacer
+  la clé de déploiement du tap (Settings → Deploy keys, « Allow write access ») et le secret.
+- Le cask est vérifié à chaque CI : `make cask-lint` (`brew style` + `brew audit --strict` dans un tap temporaire).
+- Quarantaine retirée à l'installation : [ADR 0007](decisions/0007-homebrew-quarantine-removal.md).
 
 ## Répétition à blanc
 

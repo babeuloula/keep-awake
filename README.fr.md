@@ -6,8 +6,7 @@ Un interrupteur natif dans le **Centre de contrôle** de macOS pour empêcher la
 l'extinction de l'écran le temps d'une tâche longue (compilation, téléchargement, script dans le terminal…),
 comme `caffeinate -di`. Sans droits administrateur, sans réseau.
 
-> 🚧 Version de développement : pas encore publiée sur Homebrew. Installez-la depuis une
-> [release](https://github.com/babeuloula/keep-awake/releases) ou compilez-la vous-même.
+> 🚧 Version de développement : les fonctionnalités peuvent encore évoluer d'une version à l'autre.
 
 <p align="center">
   <img src="docs/images/welcome-fr.png" alt="Fenêtre de bienvenue" width="420">
@@ -38,6 +37,15 @@ comme `caffeinate -di`. Sans droits administrateur, sans réseau.
 ## Prérequis
 
 macOS 26 Tahoe ou plus récent, Mac Apple Silicon ou Intel.
+
+## Installer avec Homebrew
+
+```sh
+brew install --cask babeuloula/tap/keepawake
+```
+
+Le cask retire l'attribut de quarantaine : pas d'étape Gatekeeper. Mise à jour avec `brew upgrade --cask keepawake`
+(l'app est quittée proprement puis relancée).
 
 ## Installer depuis une release
 
@@ -112,6 +120,14 @@ minuteurs et les garde-fous sans attendre).
 Autres commandes : `make test`, `make coverage`, `make lint`, `make format`, `make l10n-check`, `make arch-check`.
 
 ## Désinstaller
+
+Avec Homebrew, retirez la commande du Centre de contrôle, puis :
+
+```sh
+brew uninstall --zap --cask keepawake
+```
+
+À la main :
 
 1. Quittez KeepAwake depuis son menu.
 2. Retirez la commande du Centre de contrôle (Modifier les commandes).

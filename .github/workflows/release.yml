@@ -32,6 +32,9 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha256: ${{ steps.notes.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v5
 
@@ -61,10 +64,12 @@ jobs:
         run: scripts/package-release.sh "${{ steps.version.outputs.version }}"
 
       - name: Notes de version
+        id: notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           sha256="$(cut -d ' ' -f 1 "build/release/KeepAwake-$VERSION.zip.sha256")"
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
           cat > build/release/notes.md <<NOTES
           ## Install
 
@@ -107,3 +112,37 @@ jobs:
             --generate-notes \
             --verify-tag \
             "${flags[@]}"
+
+  homebrew:
+    name: Tap Homebrew
+    needs: release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      # Clé de déploiement limitée au dépôt babeuloula/homebrew-tap (écriture), voir docs/release.md.
+      - name: Mise à jour du cask
+        env:
+          DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          VERSION: ${{ needs.release.outputs.version }}
+          SHA256: ${{ needs.release.outputs.sha256 }}
+        run: |
+          key="$RUNNER_TEMP/tap_deploy_key"
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          chmod 600 "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:babeuloula/homebrew-tap.git "$RUNNER_TEMP/tap"
+          mkdir -p "$RUNNER_TEMP/tap/Casks"
+          scripts/render-cask.sh "$VERSION" "$SHA256" > "$RUNNER_TEMP/tap/Casks/keepawake.rb"
+          cd "$RUNNER_TEMP/tap"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/keepawake.rb
+          if git diff --cached --quiet; then
+            echo "Cask déjà à jour"
+            exit 0
+          fi
+          git commit -m "keepawake $VERSION"
+          git push origin HEAD

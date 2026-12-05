@@ -5,8 +5,7 @@
 A native **Control Center** toggle for macOS that keeps your Mac and display awake during long tasks (builds,
 downloads, terminal scripts…), like `caffeinate -di`. No administrator rights, no network access.
 
-> 🚧 Development version: not on Homebrew yet. Install it from a
-> [release](https://github.com/babeuloula/keep-awake/releases) or build it yourself.
+> 🚧 Development version: features may still change between releases.
 
 <p align="center">
   <img src="docs/images/welcome-en.png" alt="Welcome window" width="420">
@@ -36,6 +35,15 @@ downloads, terminal scripts…), like `caffeinate -di`. No administrator rights,
 ## Requirements
 
 macOS 26 Tahoe or later, Apple Silicon or Intel.
+
+## Install with Homebrew
+
+```sh
+brew install --cask babeuloula/tap/keepawake
+```
+
+The cask removes the quarantine attribute, so there is no Gatekeeper prompt. Update with `brew upgrade --cask
+keepawake` (the app is quit and restarted cleanly).
 
 ## Install from a release
 
@@ -105,6 +113,14 @@ same archive as the releases. To work in Xcode: `make project && open KeepAwake.
 “Developer” menu to test timers and safeguards without waiting).
 
 ## Uninstall
+
+With Homebrew, remove the control from Control Center, then:
+
+```sh
+brew uninstall --zap --cask keepawake
+```
+
+Manually:
 
 1. Quit KeepAwake from its menu.
 2. Remove the control from Control Center (Edit Controls).

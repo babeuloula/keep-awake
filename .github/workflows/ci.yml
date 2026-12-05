@@ -26,6 +26,8 @@ jobs:
         run: make lint
       - name: Architecture (KeepAwakeCore n'importe que Foundation)
         run: make arch-check
+      - name: Cask Homebrew (brew style + brew audit)
+        run: scripts/lint-cask.sh
 
   test:
     name: Tests
