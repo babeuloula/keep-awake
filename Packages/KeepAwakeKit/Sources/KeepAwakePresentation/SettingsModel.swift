@@ -94,8 +94,10 @@ public final class SettingsModel {
         await notifier.requestAuthorizationIfNeeded()
     }
 
+    /// Part des réglages enregistrés (et non de la copie affichée) : la fenêtre de bienvenue peut en avoir
+    /// modifié d'autres entre-temps.
     private func update(_ change: (inout UserSettings) -> Void) {
-        var newSettings = settings
+        var newSettings = store.load()
         change(&newSettings)
         settings = newSettings
         store.save(newSettings)

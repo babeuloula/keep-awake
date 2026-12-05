@@ -9,6 +9,7 @@ import OSLog
 final class AppEnvironment {
     let model: AppModel
     let settingsModel: SettingsModel
+    let onboardingModel: OnboardingModel
     /// Vrai une fois `start()` appelé : une instance en double quitte sans jamais démarrer.
     private(set) var isStarted = false
     private let session: KeepAwakeSession
@@ -32,9 +33,11 @@ final class AppEnvironment {
                 SessionLockGuard(monitor: DistributedLockMonitor(), settingsStore: settingsStore),
             ]
         )
+        let loginItems = SMAppServiceLoginItemManager()
+        onboardingModel = OnboardingModel(store: settingsStore, loginItems: loginItems)
         settingsModel = SettingsModel(
             store: settingsStore,
-            loginItems: SMAppServiceLoginItemManager(),
+            loginItems: loginItems,
             powerSource: powerMonitor,
             notifier: notifier
         )

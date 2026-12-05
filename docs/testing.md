@@ -17,6 +17,9 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 
 - [ ] Installer l'archive téléchargée depuis la release (donc avec quarantaine) dans `/Applications`.
 - [ ] Premier lancement : « Ouvrir quand même » dans Réglages Système → Confidentialité et sécurité.
+- [ ] Premier lancement : la fenêtre de bienvenue s'affiche (principe, étapes d'ajout de la commande,
+      contournement, lancement à la connexion proposé) ; elle ne revient plus ensuite et reste accessible depuis
+      les réglages (« Afficher la fenêtre de bienvenue… »).
 - [ ] L'icône apparaît dans la barre des menus, pas d'icône dans le Dock.
 - [ ] Relancer l'app déjà ouverte (Finder, Spotlight) ouvre la fenêtre de réglages au premier plan.
 - [ ] Lancer une seconde fois le binaire (`/Applications/KeepAwake.app/Contents/MacOS/KeepAwake`) : une seule
