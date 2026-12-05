@@ -34,6 +34,8 @@ struct KeepAwakeControl: ControlWidget {
         }
         .displayName("Stay Awake")
         .description("Prevents your Mac and display from sleeping.")
+        // Propose de choisir la durée dès l'ajout de la commande, sinon la configuration passe inaperçue.
+        .promptsForUserConfiguration()
     }
 }
 
