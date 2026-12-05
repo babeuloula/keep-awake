@@ -84,8 +84,9 @@ affiche ses réglages.
 **La commande n'apparaît pas ?** C'est un bug connu de macOS Tahoe : faites un clic droit sur le bureau, choisissez
 **Modifier les widgets…**, fermez la galerie, puis réessayez.
 
-Activer la commande lance une session **illimitée** (et lance l'app si elle était fermée). Les minuteurs sont dans
-le menu de la barre des menus.
+Activer la commande lance une session (et lance l'app si elle était fermée). Sa durée est **illimitée** par défaut :
+cliquez sur la commande dans **Modifier les commandes** pour choisir 15 min, 30 min, 1 h, 2 h ou 4 h. Vous pouvez
+ajouter plusieurs commandes, une par durée.
 
 ## Réglages
 

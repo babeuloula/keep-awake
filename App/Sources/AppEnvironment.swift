@@ -61,7 +61,7 @@ final class AppEnvironment {
     /// Applique une demande reçue par URL (`keepawake://activate`), quand la commande a dû lancer l'app.
     func handle(_ url: URL) {
         guard let request = ControlRequest(url: url) else { return }
-        logger.info("Demande reçue par URL : \(request.rawValue, privacy: .public)")
+        logger.info("Demande reçue par URL : \(request.identifier, privacy: .public)")
         Task { await model.handle(request) }
     }
 
@@ -70,7 +70,7 @@ final class AppEnvironment {
         requestObservers = ControlRequest.allCases.compactMap { request in
             DarwinNotificationObserver(name: request.notificationName) { [weak self] in
                 Task { @MainActor in
-                    self?.logger.info("Demande reçue de la commande : \(request.rawValue, privacy: .public)")
+                    self?.logger.info("Demande reçue de la commande : \(request.identifier, privacy: .public)")
                     await self?.model.handle(request)
                 }
             }
