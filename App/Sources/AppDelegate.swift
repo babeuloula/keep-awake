@@ -1,10 +1,12 @@
 import AppKit
+import KeepAwakeSystem
 
 /// Délégué AppKit : démarrage des dépendances, fenêtres et arrêt propre de la session à la fermeture.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let environment = AppEnvironment()
     private(set) lazy var windows = WindowPresenter(environment: environment)
+    private let notificationPresenter = ForegroundNotificationPresenter()
 
     /// Une seule instance : si l'app tourne déjà (lancement manuel du binaire, deux copies), on passe la main
     /// à l'instance existante, qui affiche ses réglages.
@@ -12,7 +14,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let current = NSRunningApplication.current
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
             .filter { $0 != current }
-        guard let existing = others.first, let url = existing.bundleURL else { return }
+        guard let existing = others.first, let url = existing.bundleURL else {
+            notificationPresenter.install()
+            return
+        }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
         NSApplication.shared.terminate(nil)
     }
