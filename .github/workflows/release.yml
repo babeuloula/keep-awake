@@ -8,7 +8,8 @@
 # 2. Archive universelle signée ad hoc (scripts/package-release.sh), vérifiée.
 # 3. Tag vX.Y.Z sur le commit du changelog, release GitHub : instructions d'installation + section du changelog,
 #    archive et somme SHA-256. Si une étape échoue avant, rien n'est tagué ni publié.
-# 4. Cask Homebrew généré et poussé sur babeuloula/homebrew-tap (clé de déploiement HOMEBREW_TAP_DEPLOY_KEY).
+# 4. Cask Homebrew généré et poussé sur babeuloula/homebrew-tap (clé de déploiement HOMEBREW_TAP_DEPLOY_KEY), sauf
+#    pour une version avec suffixe (-beta.1…) : le tap n'a qu'un cask, `brew upgrade` l'installerait chez tout le monde.
 # 5. PR release/vX.Y.Z → main ouverte avec KEEPAWAKE_RELEASE_TOKEN et mergée tout de suite (contournement admin :
 #    elle ne contient que le changelog, déjà vérifié). Sans ce jeton, la PR est ouverte par le workflow et se merge
 #    à la main.
@@ -120,11 +121,18 @@ jobs:
           {
             echo "## Install"
             echo
-            echo '```sh'
-            echo "brew install --cask babeuloula/tap/keepawake"
-            echo '```'
-            echo
-            echo "Or download \`KeepAwake-$VERSION.zip\`, unzip it and drag **KeepAwake.app** to \`/Applications\`. The app is"
+            # Une version avec suffixe n'est pas sur le tap (voir le job homebrew).
+            if [[ "$VERSION" == *-* ]]; then
+              echo "This is a test version, not available through Homebrew."
+              echo
+              echo "Download \`KeepAwake-$VERSION.zip\`, unzip it and drag **KeepAwake.app** to \`/Applications\`. The app is"
+            else
+              echo '```sh'
+              echo "brew install --cask babeuloula/tap/keepawake"
+              echo '```'
+              echo
+              echo "Or download \`KeepAwake-$VERSION.zip\`, unzip it and drag **KeepAwake.app** to \`/Applications\`. The app is"
+            fi
             echo "*ad hoc* signed (not notarized by Apple): on first launch, allow it in **System Settings → Privacy & Security"
             echo "→ Open Anyway**, or run \`xattr -dr com.apple.quarantine /Applications/KeepAwake.app\`. Then add the control:"
             echo "**Control Center → Edit Controls → KeepAwake**."
@@ -172,6 +180,7 @@ jobs:
   homebrew:
     name: Tap Homebrew
     needs: release
+    if: ${{ !contains(needs.release.outputs.version, '-') }}  # jamais de bêta sur le tap (KA-39)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

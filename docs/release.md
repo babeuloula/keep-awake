@@ -11,12 +11,16 @@ Une release se lance **à la main**, depuis `main` : *Actions → Release → Ru
    l'extension puis de l'app, vérifications, `KeepAwake-X.Y.Z.zip` et sa somme SHA-256) ;
 4. pose le tag `vX.Y.Z` sur le commit du changelog et crée la **release GitHub** : instructions d'installation,
    section du changelog de la version, archive et somme SHA-256 ;
-5. pousse le **cask Homebrew** sur le tap ;
+5. pousse le **cask Homebrew** sur le tap, sauf pour une version avec suffixe ;
 6. ouvre la PR `release/vX.Y.Z` → `main` et la **merge aussitôt** (contournement admin : elle ne contient que le
    changelog).
 
 Si une étape échoue avant le tag, rien n'est publié. Toute version `0.x.y` ou avec un suffixe est publiée en
-**préversion**.
+**préversion** sur GitHub.
+
+Une version **avec suffixe** (`v1.3.0-beta.1`) n'est jamais poussée sur le tap Homebrew : il ne contient qu'un cask, et
+`brew upgrade` installerait la bêta chez tous les utilisateurs. Elle se télécharge depuis la page de la release. Les
+versions `0.x.y` sans suffixe, elles, sont bien publiées sur le tap.
 
 ## Secrets
 
@@ -51,6 +55,7 @@ make release-zip VERSION=0.1.0
 ## Signature
 
 Ad hoc, sans compte Apple Developer : voir [ADR 0003](decisions/0003-ad-hoc-signing-and-gatekeeper.md).
+
 ## Homebrew
 
 Après la release, le job **Tap Homebrew** génère le cask (`scripts/render-cask.sh`, à partir de
