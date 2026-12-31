@@ -160,3 +160,9 @@ Si KeepAwake vous est utile, vous pouvez [faire un don sur PayPal](https://www.p
 Spécification : [SPEC.md](SPEC.md) · Architecture : [docs/architecture.md](docs/architecture.md) ·
 Décisions : [docs/decisions](docs/decisions) · Tests : [docs/testing.md](docs/testing.md) ·
 Publication : [docs/release.md](docs/release.md) · Historique : [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+Copyright © 2026 Babeuloula. KeepAwake est un logiciel libre sous [licence publique générale GNU v3.0](LICENSE) : vous
+pouvez l'utiliser, le modifier et le partager, à condition que toute version distribuée soit accompagnée de son code
+source, sous la même licence.
