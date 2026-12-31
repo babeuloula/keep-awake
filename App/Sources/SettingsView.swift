@@ -55,7 +55,7 @@ struct SettingsView: View {
                     Stepper(
                         value: Binding(
                             get: { model.settings.lowBatteryThreshold },
-                            set: { model.setLowBatteryThreshold($0) }
+                            set: { newValue in Task { await model.setLowBatteryThreshold(newValue) } }
                         ),
                         in: UserSettings.lowBatteryThresholdRange,
                         step: 5

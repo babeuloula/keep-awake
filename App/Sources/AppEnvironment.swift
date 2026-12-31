@@ -39,7 +39,8 @@ final class AppEnvironment {
             store: settingsStore,
             loginItems: loginItems,
             powerSource: powerMonitor,
-            notifier: notifier
+            notifier: notifier,
+            onLowBatteryGuardChanged: { [guardian] in await guardian.reevaluate() }
         )
         stopNotifier = SessionStopNotifier(
             session: session,

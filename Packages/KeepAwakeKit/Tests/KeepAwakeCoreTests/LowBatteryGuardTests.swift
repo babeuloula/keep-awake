@@ -112,4 +112,16 @@ struct LowBatteryGuardTests {
         try await Task.sleep(for: .milliseconds(20))
         #expect(await session.state.isActive)
     }
+
+    @Test("Réévaluer sans session active ne change rien")
+    func reevaluateWithoutSession() async {
+        let session = KeepAwakeSession(sleepPreventer: preventer, clock: clock)
+        let guardian = SessionGuardian(
+            session: session,
+            guards: [LowBatteryGuard(monitor: FakePowerSourceMonitor(.battery(level: 3)), settingsStore: settings)]
+        )
+        await guardian.reevaluate()
+        #expect(await session.state == .initial)
+        #expect(preventer.calls.isEmpty)
+    }
 }
