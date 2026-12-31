@@ -5,8 +5,6 @@
 A native **Control Center** toggle for macOS that keeps your Mac and display awake during long tasks (builds,
 downloads, terminal scripts…), like `caffeinate -di`. No administrator rights, no network access.
 
-> 🚧 Development version: features may still change between releases.
-
 <p align="center">
   <img src="docs/images/control-center.png" alt="Control Center with the “Stay Awake” control (cup icon)" width="296">
 </p>
