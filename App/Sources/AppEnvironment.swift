@@ -69,7 +69,7 @@ final class AppEnvironment {
     /// Écoute les demandes envoyées par la commande du Centre de contrôle (notifications Darwin, ADR 0002).
     private func observeControlRequests() {
         requestObservers = ControlRequest.allCases.compactMap { request in
-            DarwinNotificationObserver(name: request.notificationName) { [weak self] in
+            DarwinNotificationObserver(request: request) { [weak self] in
                 Task { @MainActor in
                     self?.logger.info("Demande reçue de la commande : \(request.identifier, privacy: .public)")
                     await self?.model.handle(request)

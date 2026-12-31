@@ -23,26 +23,29 @@ public struct IOKitAssertionInspector: Sendable {
 
     /// Indique si un processus détient une assertion nommée `name` d'un des types attendus.
     ///
+    /// - Parameter processIdentifiers: processus pris en compte, tous si `nil`. Les assertions lues sont celles de tout
+    ///   le Mac, autres utilisateurs compris (ADR 0010).
     /// - Returns: `nil` si le système refuse la lecture (par exemple à cause du sandbox).
     public func hasAssertion(
         named name: String,
-        ofAnyType types: [String] = IOKitSleepPreventer.assertionTypes
+        ofAnyType types: [String] = IOKitSleepPreventer.assertionTypes,
+        inProcesses processIdentifiers: Set<pid_t>? = nil
     ) -> Bool? {
-        guard let assertions = assertions() else { return nil }
+        guard let assertions = assertions(inProcesses: processIdentifiers) else { return nil }
         return assertions.contains { assertion in
             assertion[Self.nameKey] as? String == name
                 && (assertion[Self.typeKey] as? String).map(types.contains) == true
         }
     }
 
-    /// Toutes les assertions du système, `nil` si la lecture est refusée.
-    private func assertions() -> [[String: Any]]? {
+    /// Assertions des processus donnés (de tout le système si `nil`) ; `nil` si la lecture est refusée.
+    private func assertions(inProcesses processIdentifiers: Set<pid_t>? = nil) -> [[String: Any]]? {
         var unmanaged: Unmanaged<CFDictionary>?
         guard IOPMCopyAssertionsByProcess(&unmanaged) == kIOReturnSuccess,
-            let byProcess = unmanaged?.takeRetainedValue() as? [AnyHashable: [[String: Any]]]
+            let byProcess = unmanaged?.takeRetainedValue() as? [pid_t: [[String: Any]]]
         else {
             return nil
         }
-        return Array(byProcess.values.joined())
+        return byProcess.filter { processIdentifiers?.contains($0.key) ?? true }.flatMap(\.value)
     }
 }

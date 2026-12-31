@@ -94,8 +94,11 @@ public enum ControlRequest: Hashable, Sendable, CaseIterable {
         return components.url
     }
 
-    /// Nom de la notification Darwin qui porte la demande.
-    public var notificationName: String {
-        "\(AppIdentifiers.appBundle).request.\(identifier)"
+    /// Nom de la notification Darwin qui porte la demande de l'utilisateur `userID`.
+    ///
+    /// Les notifications Darwin sont communes à tous les utilisateurs du Mac : sans l'identifiant, la commande d'un
+    /// compte piloterait aussi l'agent d'un autre compte ouvert (ADR 0010).
+    public func notificationName(userID: UInt32) -> String {
+        "\(AppIdentifiers.appBundle).request.\(userID).\(identifier)"
     }
 }

@@ -1,3 +1,4 @@
+import Darwin
 import KeepAwakeCore
 import WidgetKit
 
@@ -14,11 +15,15 @@ public struct WidgetControlReloader: ControlReloader {
 
 /// Transmet les demandes de la commande à l'app agent par notification Darwin (ADR 0002).
 public struct DarwinControlRequestSender: ControlRequestSender {
-    /// Crée l'émetteur.
-    public init() {}
+    private let userID: uid_t
+
+    /// Crée l'émetteur des demandes de l'utilisateur `userID` (l'utilisateur courant par défaut).
+    public init(userID: uid_t = getuid()) {
+        self.userID = userID
+    }
 
     /// Publie la notification Darwin de la demande.
     public func send(_ request: ControlRequest) {
-        DarwinNotificationCenter.post(request)
+        DarwinNotificationCenter.post(request, userID: userID)
     }
 }

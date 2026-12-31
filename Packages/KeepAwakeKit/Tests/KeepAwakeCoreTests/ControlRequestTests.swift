@@ -14,12 +14,23 @@ struct ControlRequestTests {
 
     @Test("Chaque demande a un nom de notification distinct, préfixé par l'identifiant de l'app")
     func notificationNames() {
-        let names = ControlRequest.allCases.map(\.notificationName)
+        let names = ControlRequest.allCases.map { $0.notificationName(userID: 501) }
         #expect(ControlRequest.allCases.count == ControlDuration.allCases.count + 1)
         #expect(Set(names).count == ControlRequest.allCases.count)
         #expect(names.allSatisfy { $0.hasPrefix(AppIdentifiers.appBundle + ".request.") })
-        #expect(ControlRequest.activate(.indefinite).notificationName == "fr.babeuloula.keepawake.request.activate")
-        #expect(ControlRequest.activate(.twoHours).notificationName == "fr.babeuloula.keepawake.request.activate.2h")
+        #expect(
+            ControlRequest.activate(.indefinite).notificationName(userID: 501)
+                == "fr.babeuloula.keepawake.request.501.activate")
+        #expect(
+            ControlRequest.activate(.twoHours).notificationName(userID: 501)
+                == "fr.babeuloula.keepawake.request.501.activate.2h")
+    }
+
+    @Test("Deux utilisateurs n'ont aucun nom de notification en commun (KA-46)")
+    func notificationNamesPerUser() {
+        let alice = Set(ControlRequest.allCases.map { $0.notificationName(userID: 501) })
+        let bob = Set(ControlRequest.allCases.map { $0.notificationName(userID: 502) })
+        #expect(alice.isDisjoint(with: bob))
     }
 
     @Test("Chaque durée correspond au minuteur du menu, illimité par défaut")

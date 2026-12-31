@@ -1,7 +1,7 @@
 # 0002 — Communication app ↔ extension sans App Group
 
 - Statut : acceptée (prototype KA-1), en service depuis la v0.1.0
-- Complétée par : [0006](0006-control-protocol-without-shared-state.md)
+- Complétée par : [0006](0006-control-protocol-without-shared-state.md), [0010](0010-control-scoped-to-user.md)
 - Date : 2026-12-04
 
 ## Contexte

@@ -48,6 +48,8 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 - [ ] Quitter l'app pendant une session : les assertions disparaissent, la commande repasse à « off ».
 - [ ] Garde-fou verrouillage activé, session active : ⌃⌘Q (verrouiller l'écran) coupe la session ; le
       déverrouillage ne la relance pas. Même chose avec le changement rapide d'utilisateur.
+- [ ] Deux comptes ouverts en même temps, KeepAwake lancé dans chacun : activer la commande dans l'un ne change ni la
+      session ni l'état affiché dans l'autre.
 - [ ] Session minutée, puis mise en veille manuelle (menu Pomme → Suspendre) au-delà de l'échéance : au réveil,
       la session est arrêtée.
 - [ ] Fin d'un minuteur pendant que la fenêtre de réglages est au premier plan : la notification s'affiche avec un son.
