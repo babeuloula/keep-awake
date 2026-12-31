@@ -150,4 +150,53 @@ struct AppModelTests {
         await model.handle(.deactivate)
         #expect(await session.state == .inactive(lastStopReason: .user))
     }
+
+    // MARK: - Rafraîchissement de l'heure affichée (KA-44)
+
+    /// Laisse aux tâches de fond le temps de se mettre en attente sur l'horloge.
+    private func letBackgroundTasksRun() async {
+        for _ in 0..<200 { await Task.yield() }
+    }
+
+    @Test("Au repos, aucune tâche n'attend sur l'horloge")
+    func noRefreshWhenIdle() async {
+        await model.start()
+        await letBackgroundTasksRun()
+        #expect(clock.pendingSleepersCount == 0)
+    }
+
+    @Test("Session illimitée : aucune tâche n'attend sur l'horloge")
+    func noRefreshWhenIndefinite() async {
+        await model.start()
+        await model.turnOn()
+        await settle()
+        await letBackgroundTasksRun()
+        #expect(clock.pendingSleepersCount == 0)
+    }
+
+    @Test("Le rafraîchissement s'arrête avec la session minutée")
+    func refreshStopsWithTimedSession() async {
+        await model.start()
+        await model.turnOn(for: .fifteenMinutes)
+        await clock.waitForSleepers(count: 2)  // rafraîchissement + minuteur de session
+        await model.turnOff()
+        await settle()
+        await letBackgroundTasksRun()
+        #expect(clock.pendingSleepersCount == 0)
+    }
+
+    @Test("Remplacer un minuteur par un autre ne cumule pas les rafraîchissements")
+    func singleRefreshAfterReplacement() async {
+        await model.start()
+        await model.turnOn(for: .fifteenMinutes)
+        await clock.waitForSleepers(count: 2)
+        await model.turnOn(for: .oneHour)
+        await settle()
+        await letBackgroundTasksRun()
+        #expect(clock.pendingSleepersCount == 2)
+        clock.advance(by: .seconds(20 * 60))
+        while model.status != .awakeRemaining(minutes: 40) {
+            await Task.yield()
+        }
+    }
 }
