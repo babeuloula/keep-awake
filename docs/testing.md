@@ -9,6 +9,7 @@
 | Tests unitaires et d'intégration (Swift Testing), couverture du cœur ≥ 90 % | `make coverage` | Tests |
 | Traductions FR complètes | `make l10n-check` | Localisation |
 | Build Release universel + vérification du paquet | `make build` puis `scripts/verify-app.sh` | Build universel |
+| Compilation Debug (menu développeur) | `make build CONFIG=Debug` | Build Debug |
 
 Les tests du cœur utilisent `KeepAwakeTestSupport` : `TestClock` (le temps n'avance qu'avec `advance(by:)`)
 et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` avec ses scénarios, etc.).
