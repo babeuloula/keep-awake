@@ -119,6 +119,23 @@ struct AppModelTests {
         #expect(!model.activationFailed)
     }
 
+    @Test("Échec depuis la commande : icône visible, masquée à nouveau après une activation réussie puis un arrêt")
+    func iconVisibilityAroundFailure() async {
+        struct Refused: Error {}
+        await model.start()
+        #expect(!model.isMenuBarIconVisible(hideWhenInactive: true))
+
+        preventer.failNextActivation(with: Refused())
+        await model.handle(.activate(.indefinite))
+        #expect(model.isMenuBarIconVisible(hideWhenInactive: true))
+
+        await model.handle(.activate(.indefinite))
+        await settle()
+        await model.turnOff()
+        await settle()
+        #expect(!model.isMenuBarIconVisible(hideWhenInactive: true))
+    }
+
     @Test("Chaque changement d'état recharge la commande")
     func reloadOnStateChange() async {
         await model.start()

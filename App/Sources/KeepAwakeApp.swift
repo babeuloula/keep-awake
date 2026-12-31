@@ -16,13 +16,13 @@ struct KeepAwakeApp: App {
         .menuBarExtraStyle(.menu)
     }
 
-    /// Icône affichée selon l'état de la session et le réglage « masquer quand désactivé » (KA-34).
+    /// Icône affichée selon l'état de la session et le réglage « masquer quand désactivé » (KA-34), ou après un échec
+    /// d'activation (KA-47).
     private var isIconInserted: Binding<Bool> {
         let environment = appDelegate.environment
         return Binding(
             get: {
-                MenuBarVisibility.isIconVisible(
-                    state: environment.model.state,
+                environment.model.isMenuBarIconVisible(
                     hideWhenInactive: environment.settingsModel.settings.hideMenuBarIconWhenInactive
                 )
             },
