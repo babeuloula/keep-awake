@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Lint et formatage | `make lint` | Lint |
 | Architecture : `KeepAwakeCore` n'importe que Foundation | `make arch-check` | Lint |
+| Tests des scripts de contrôle | `make scripts-test` | Lint |
 | Tests unitaires et d'intégration (Swift Testing), couverture du cœur ≥ 90 % | `make coverage` | Tests |
 | Traductions FR complètes | `make l10n-check` | Localisation |
 | Build Release universel + vérification du paquet | `make build` puis `scripts/verify-app.sh` | Build universel |

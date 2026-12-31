@@ -6,7 +6,7 @@ DERIVED_DATA := build/DerivedData
 CONFIG       ?= Release
 LSREGISTER   := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
-.PHONY: bootstrap project build test coverage lint format l10n-check arch-check release-zip cask-lint install clean
+.PHONY: bootstrap project build test coverage lint format l10n-check arch-check scripts-test release-zip cask-lint install clean
 
 bootstrap: ## Installe les outils de build via Homebrew
 	brew install xcodegen swiftlint
@@ -39,6 +39,9 @@ l10n-check: project ## Vérifie que chaque chaîne est traduite en français
 
 arch-check: ## Vérifie que KeepAwakeCore n'importe que Foundation
 	scripts/check-core-imports.sh
+
+scripts-test: ## Teste les scripts de contrôle
+	scripts/test-check-no-debug-menu.sh
 
 release-zip: ## Construit l'archive distribuable : make release-zip VERSION=1.2.3
 	scripts/package-release.sh $(VERSION)
