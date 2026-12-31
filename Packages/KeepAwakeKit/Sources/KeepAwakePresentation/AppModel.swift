@@ -16,13 +16,13 @@ public final class AppModel {
     /// Vrai si la dernière tentative d'activation a échoué (IOKit a refusé le blocage).
     public private(set) var activationFailed = false
 
+    /// Vrai dès que l'app se ferme : plus aucune session ne démarre et le flux d'états n'est plus suivi.
+    @ObservationIgnored private var isTerminating = false
     @ObservationIgnored private let session: KeepAwakeSession
     @ObservationIgnored private let clock: any WallClock
     @ObservationIgnored private let controlReloader: any ControlReloader
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
-    /// Vrai dès que l'app se ferme : plus aucune session ne démarre et le flux d'états n'est plus suivi.
-    @ObservationIgnored private var isTerminating = false
 
     /// Crée le modèle. La commande du Centre de contrôle est rechargée à chaque changement d'état, quelle
     /// qu'en soit l'origine (menu, commande, minuteur, garde-fou, fermeture).
