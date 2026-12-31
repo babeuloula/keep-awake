@@ -6,7 +6,9 @@ Un interrupteur natif dans le **Centre de contrôle** de macOS pour empêcher la
 l'extinction de l'écran le temps d'une tâche longue (compilation, téléchargement, script dans le terminal…),
 comme `caffeinate -di`. Sans droits administrateur, sans réseau.
 
-> 🚧 Version de développement : les fonctionnalités peuvent encore évoluer d'une version à l'autre.
+<p align="center">
+  <img src="docs/images/control-center.png" alt="Centre de contrôle avec la commande « Rester éveillé » (icône tasse)" width="296">
+</p>
 
 <p align="center">
   <img src="docs/images/welcome-fr.png" alt="Fenêtre de bienvenue" width="420">
