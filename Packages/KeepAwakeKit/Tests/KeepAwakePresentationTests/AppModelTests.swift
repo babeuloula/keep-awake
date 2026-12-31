@@ -107,6 +107,33 @@ struct AppModelTests {
         #expect(!preventer.isActive)
     }
 
+    @Test("Une demande reçue pendant la fermeture est ignorée (KA-48)")
+    func requestsIgnoredWhileTerminating() async {
+        await model.start()
+        await model.turnOn()
+        await model.prepareForTermination()
+        await model.handle(.activate(.indefinite))
+        await model.turnOn(for: .oneHour)
+        #expect(await session.state == .inactive(lastStopReason: .appTerminating))
+        #expect(!preventer.isActive)
+    }
+
+    @Test("Une session relancée pendant la fermeture ne la bloque pas (KA-48)", .timeLimit(.minutes(1)))
+    func terminationNeverHangs() async {
+        await model.start()
+        await model.turnOn()
+        await settle()
+        // Relance la session dès son arrêt, sans passer par le modèle : l'état attendu n'est jamais stable.
+        let states = await session.stateUpdates()
+        let restarter = Task { [session] in
+            for await state in states where !state.isActive {
+                try? await session.start(.indefinite)
+            }
+        }
+        await model.prepareForTermination()
+        restarter.cancel()
+    }
+
     @Test("Un refus d'IOKit est signalé et laisse la veille normale")
     func activationFailure() async {
         struct Refused: Error {}

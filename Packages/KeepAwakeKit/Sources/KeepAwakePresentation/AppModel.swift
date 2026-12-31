@@ -21,6 +21,8 @@ public final class AppModel {
     @ObservationIgnored private let controlReloader: any ControlReloader
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Vrai dès que l'app se ferme : plus aucune session ne démarre et le flux d'états n'est plus suivi.
+    @ObservationIgnored private var isTerminating = false
 
     /// Crée le modèle. La commande du Centre de contrôle est rechargée à chaque changement d'état, quelle
     /// qu'en soit l'origine (menu, commande, minuteur, garde-fou, fermeture).
@@ -38,7 +40,8 @@ public final class AppModel {
         tasks.append(
             Task { [weak self] in
                 for await state in updates {
-                    self?.apply(state)
+                    guard let self, !self.isTerminating else { return }
+                    self.apply(state)
                 }
             })
     }
@@ -97,15 +100,14 @@ public final class AppModel {
 
     /// À appeler avant de quitter : arrête la session avec ``StopReason/appTerminating``.
     ///
-    /// Attend que l'arrêt soit reçu par le flux d'états, seul à écrire ``state``, pour que la commande soit
-    /// rechargée avant la fin du processus.
+    /// L'état final est lu directement et appliqué ici, pour que la commande soit rechargée avant la fin du
+    /// processus. On n'attend pas le flux d'états : une demande reçue au même moment pourrait faire durer cette attente
+    /// sans fin et retarder la fermeture de session du Mac (KA-48).
     public func prepareForTermination() async {
-        await session.stop(.appTerminating)
-        let finalState = await session.state
-        while !tasks.isEmpty, state != finalState {
-            await Task.yield()
-        }
+        isTerminating = true
         stopObserving()
+        await session.stop(.appTerminating)
+        apply(await session.state)
     }
 
     #if DEBUG
@@ -123,6 +125,7 @@ public final class AppModel {
     #endif
 
     private func start(_ mode: SessionMode) async {
+        guard !isTerminating else { return }
         do {
             try await session.start(mode)
             activationFailed = false
