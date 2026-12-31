@@ -1,5 +1,6 @@
 import Foundation
 import KeepAwakeCore
+import OSLog
 import Observation
 
 /// État de l'app exposé à l'interface. Ne connaît que le cœur : la session et l'horloge sont injectées.
@@ -21,6 +22,7 @@ public final class AppModel {
     @ObservationIgnored private let controlReloader: any ControlReloader
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    @ObservationIgnored private let logger = Logger(subsystem: AppIdentifiers.appBundle, category: "AppModel")
 
     /// Crée le modèle. La commande du Centre de contrôle est rechargée à chaque changement d'état, quelle
     /// qu'en soit l'origine (menu, commande, minuteur, garde-fou, fermeture).
@@ -61,6 +63,12 @@ public final class AppModel {
 
     /// Icône de la barre des menus.
     public var icon: MenuBarIcon { MenuBarIcon(state: state) }
+
+    /// Indique si l'icône est affichée, selon le réglage « masquer quand désactivé ».
+    public func isMenuBarIconVisible(hideWhenInactive: Bool) -> Bool {
+        MenuBarVisibility.isIconVisible(
+            state: state, hideWhenInactive: hideWhenInactive, activationFailed: activationFailed)
+    }
 
     /// Minuteurs proposés dans « Activer pendant ».
     public var timerPresets: [TimerPreset] { TimerPreset.allCases }
@@ -127,6 +135,7 @@ public final class AppModel {
             try await session.start(mode)
             activationFailed = false
         } catch {
+            logger.error("Activation impossible : \(String(describing: error), privacy: .public)")
             activationFailed = true
         }
     }

@@ -34,9 +34,10 @@ extension MenuStatus {
 
 /// Visibilité de l'icône de la barre des menus (KA-34).
 public enum MenuBarVisibility {
-    /// L'icône est visible pendant une session, ou en permanence si l'utilisateur ne veut pas la masquer.
-    public static func isIconVisible(state: SessionState, hideWhenInactive: Bool) -> Bool {
-        state.isActive || !hideWhenInactive
+    /// L'icône est visible pendant une session, ou en permanence si l'utilisateur ne veut pas la masquer. Elle l'est
+    /// aussi après un échec d'activation : son menu est le seul endroit qui l'explique (KA-47).
+    public static func isIconVisible(state: SessionState, hideWhenInactive: Bool, activationFailed: Bool) -> Bool {
+        state.isActive || !hideWhenInactive || activationFailed
     }
 }
 

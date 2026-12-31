@@ -15,7 +15,14 @@ struct MenuBarIconTests {
     )
     func visibility(active: Bool, hideWhenInactive: Bool, expected: Bool) {
         let state: SessionState = active ? .active(session) : .initial
-        #expect(MenuBarVisibility.isIconVisible(state: state, hideWhenInactive: hideWhenInactive) == expected)
+        #expect(
+            MenuBarVisibility.isIconVisible(state: state, hideWhenInactive: hideWhenInactive, activationFailed: false)
+                == expected)
+    }
+
+    @Test("Après un échec d'activation, l'icône reste visible pour montrer le message (KA-47)")
+    func visibleAfterFailure() {
+        #expect(MenuBarVisibility.isIconVisible(state: .initial, hideWhenInactive: true, activationFailed: true))
     }
 
     @Test("Temps restant à côté de l'icône seulement pendant une session minutée")
