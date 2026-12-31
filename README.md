@@ -152,3 +152,8 @@ If KeepAwake is useful to you, you can [make a donation on PayPal](https://www.p
 Specification and design docs are written in French: [SPEC.md](SPEC.md) · [Architecture](docs/architecture.md) ·
 [Decisions](docs/decisions) · [Testing](docs/testing.md) · [Releasing](docs/release.md) ·
 [Changelog](CHANGELOG.md). Code and commits are in English.
+
+## License
+
+Copyright © 2026 Babeuloula. KeepAwake is free software under the [GNU General Public License v3.0](LICENSE): you can
+use, modify and share it, provided that any version you distribute comes with its source code under the same license.
