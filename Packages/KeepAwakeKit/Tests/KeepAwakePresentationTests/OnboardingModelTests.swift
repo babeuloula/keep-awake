@@ -55,4 +55,47 @@ struct OnboardingModelTests {
         #expect(store.load().lowBatteryThreshold == 35)
         #expect(store.load().lockGuardEnabled)
     }
+
+    @Test("Rouverte après avoir désactivé le lancement à la connexion : la case est décochée et le reste")
+    func reopenedKeepsDisabled() {
+        store.save(UserSettings(onboardingDone: true))
+        let model = OnboardingModel(store: store, loginItems: loginItems)
+        #expect(!model.launchAtLogin)
+        model.finish()
+        #expect(loginItems.status == .disabled)
+    }
+
+    @Test("Rouverte, décocher la case désactive le lancement à la connexion")
+    func reopenedDisables() {
+        store.save(UserSettings(launchAtLogin: true, onboardingDone: true))
+        loginItems.simulateSystemChange(to: .enabled)
+        let model = OnboardingModel(store: store, loginItems: loginItems)
+        #expect(model.launchAtLogin)
+        model.launchAtLogin = false
+        model.finish()
+        #expect(loginItems.status == .disabled)
+        #expect(!store.load().launchAtLogin)
+    }
+
+    @Test("Choix inchangé : le système n'est pas sollicité (une approbation en attente le reste)")
+    func unchangedChoiceDoesNothing() {
+        store.save(UserSettings(onboardingDone: true))
+        loginItems.simulateSystemChange(to: .requiresApproval)
+        let model = OnboardingModel(store: store, loginItems: loginItems)
+        #expect(model.launchAtLogin)
+        model.finish()
+        #expect(loginItems.status == .requiresApproval)
+    }
+
+    @Test("Le même modèle reprend l'état du système à chaque affichage")
+    func prepareReflectsSystem() {
+        let model = OnboardingModel(store: store, loginItems: loginItems)
+        model.finish()
+        loginItems.simulateSystemChange(to: .disabled)
+        model.prepare()
+        #expect(!model.launchAtLogin)
+        loginItems.simulateSystemChange(to: .enabled)
+        model.prepare()
+        #expect(model.launchAtLogin)
+    }
 }

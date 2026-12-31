@@ -20,6 +20,8 @@ et des fakes de tous les ports (`FakeSleepPreventer`, `FakePowerSourceMonitor` a
 - [ ] Premier lancement : la fenêtre de bienvenue s'affiche (principe, étapes d'ajout de la commande,
       contournement, lancement à la connexion proposé) ; elle ne revient plus ensuite et reste accessible depuis
       les réglages (« Afficher la fenêtre de bienvenue… »).
+- [ ] Lancement à la connexion désactivé, rouvrir la bienvenue depuis les réglages : la case est décochée et
+      « Commencer » ne le réactive pas.
 - [ ] Réglage par défaut : pas d'icône dans la barre des menus au repos ; elle apparaît pendant une session
       (commande, menu) avec le temps restant à côté pour une session minutée, et disparaît à l'arrêt. Réglage
       désactivé : l'icône reste visible. Pas d'icône dans le Dock hors fenêtre ouverte.

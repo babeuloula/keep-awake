@@ -30,6 +30,9 @@ final class WindowPresenter: NSObject, NSWindowDelegate {
         NSApplication.shared.setActivationPolicy(.regular)
         NSApplication.shared.activate()
         if !window.isVisible {
+            if kind == .welcome {
+                environment.onboardingModel.prepare()
+            }
             window.center()
         }
         window.makeKeyAndOrderFront(nil)
@@ -64,7 +67,12 @@ final class WindowPresenter: NSObject, NSWindowDelegate {
         case .settings:
             AnyView(SettingsView(model: environment.settingsModel) { [weak self] in self?.show(.welcome) })
         case .welcome:
-            AnyView(WelcomeView(model: environment.onboardingModel) { [weak self] in self?.close(.welcome) })
+            AnyView(
+                WelcomeView(model: environment.onboardingModel) { [weak self] in
+                    // Les réglages, peut-être ouverts à côté, affichent aussi le lancement à la connexion.
+                    self?.environment.settingsModel.refresh()
+                    self?.close(.welcome)
+                })
         }
     }
 
