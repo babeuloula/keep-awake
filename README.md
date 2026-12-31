@@ -8,6 +8,10 @@ downloads, terminal scripts…), like `caffeinate -di`. No administrator rights,
 > 🚧 Development version: features may still change between releases.
 
 <p align="center">
+  <img src="docs/images/control-center.png" alt="Control Center with the “Stay Awake” control (cup icon)" width="296">
+</p>
+
+<p align="center">
   <img src="docs/images/welcome-en.png" alt="Welcome window" width="420">
   <img src="docs/images/settings-en.png" alt="Settings" width="380">
 </p>
