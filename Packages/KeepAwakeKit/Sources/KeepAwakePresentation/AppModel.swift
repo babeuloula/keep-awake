@@ -11,7 +11,7 @@ public final class AppModel {
 
     /// Dernier état publié par la session.
     public private(set) var state: SessionState = .initial
-    /// Heure utilisée pour l'affichage, rafraîchie toutes les ``refreshInterval``.
+    /// Heure utilisée pour l'affichage, rafraîchie toutes les ``refreshInterval`` pendant une session minutée.
     public private(set) var now: Date
     /// Vrai si la dernière tentative d'activation a échoué (IOKit a refusé le blocage).
     public private(set) var activationFailed = false
@@ -20,6 +20,7 @@ public final class AppModel {
     @ObservationIgnored private let clock: any WallClock
     @ObservationIgnored private let controlReloader: any ControlReloader
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
     /// Crée le modèle. La commande du Centre de contrôle est rechargée à chaque changement d'état, quelle
     /// qu'en soit l'origine (menu, commande, minuteur, garde-fou, fermeture).
@@ -30,7 +31,7 @@ public final class AppModel {
         self.now = clock.now()
     }
 
-    /// Commence à suivre la session et à rafraîchir l'heure affichée.
+    /// Commence à suivre la session.
     public func start() async {
         guard tasks.isEmpty else { return }
         let updates = await session.stateUpdates()
@@ -40,20 +41,14 @@ public final class AppModel {
                     self?.apply(state)
                 }
             })
-        tasks.append(
-            Task { [weak self, clock] in
-                while !Task.isCancelled {
-                    let next = clock.now().addingTimeInterval(Self.refreshInterval.timeInterval)
-                    do { try await clock.sleep(until: next) } catch { return }
-                    self?.now = clock.now()
-                }
-            })
     }
 
     /// Arrête le suivi de la session.
     public func stopObserving() {
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
+        refreshTask?.cancel()
+        refreshTask = nil
     }
 
     // MARK: - Présentation
@@ -141,5 +136,21 @@ public final class AppModel {
         guard newState != state else { return }
         state = newState
         controlReloader.reloadControl()
+        updateRefresh()
+    }
+
+    /// Rafraîchit l'heure affichée seulement pendant une session minutée : elle ne sert qu'au temps restant, et une
+    /// app au repos ne doit pas réveiller le processeur pour rien (KA-44).
+    private func updateRefresh() {
+        refreshTask?.cancel()
+        refreshTask = nil
+        guard state.activeSession?.endsAt != nil else { return }
+        refreshTask = Task { [weak self, clock] in
+            while !Task.isCancelled {
+                let next = clock.now().addingTimeInterval(Self.refreshInterval.timeInterval)
+                do { try await clock.sleep(until: next) } catch { return }
+                self?.now = clock.now()
+            }
+        }
     }
 }
