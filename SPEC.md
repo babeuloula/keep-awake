@@ -154,6 +154,7 @@ Prototype minimal, signé ad hoc, installé depuis une archive téléchargée, p
 | `lockGuardEnabled` | Bool | false |
 | `notificationsEnabled` | Bool | true |
 | `onboardingDone` | Bool | false |
+| `hideMenuBarIconWhenInactive` | Bool | true |
 
 La session n'est pas persistée.
 
@@ -193,7 +194,7 @@ SOLID, injection par initialiseur, pas de singleton maison. Commenter le pourquo
 
 ## 13. Distribution
 
-Workflow GitHub Actions déclenché par un tag `vX.Y.Z` : tests → build universel → signature ad hoc (extension puis app) → `KeepAwake-X.Y.Z.zip` (`ditto -c -k --keepParent`) → release GitHub avec SHA-256. Version injectée dans `CFBundleShortVersionString` et `CFBundleVersion`. Le tap Homebrew viendra dans un second temps.
+Workflow GitHub Actions lancé à la main depuis `main` avec la version `vX.Y.Z`, si la CI du commit est verte : changelog → build universel → signature ad hoc (extension puis app) → `KeepAwake-X.Y.Z.zip` (`ditto -c -k --keepParent`) → tag et release GitHub avec SHA-256 → cask du tap Homebrew `babeuloula/homebrew-tap`. Version injectée dans `CFBundleShortVersionString` et `CFBundleVersion`. Détail : `docs/release.md`.
 
 ## 14. Cas limites
 

@@ -34,16 +34,19 @@ concurrency:
   group: release-${{ inputs.version }}
   cancel-in-progress: false
 
+# Lecture seule par défaut : chaque job déclare les droits supplémentaires dont il a besoin.
 permissions:
-  contents: write
-  pull-requests: write
-  actions: read  # lecture des runs de la CI de main
+  contents: read
 
 jobs:
   release:
     name: Publication
     runs-on: macos-26
     timeout-minutes: 45
+    permissions:
+      contents: write  # tag, branche du changelog et release
+      pull-requests: write  # PR du changelog
+      actions: read  # lecture des runs de la CI de main
     outputs:
       version: ${{ steps.version.outputs.version }}
       sha256: ${{ steps.publish.outputs.sha256 }}

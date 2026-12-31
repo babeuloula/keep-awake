@@ -1,6 +1,7 @@
 # 0002 — Communication app ↔ extension sans App Group
 
-- Statut : acceptée (prototype KA-1), à confirmer par la recette manuelle du Centre de contrôle
+- Statut : acceptée (prototype KA-1), en service depuis la v0.1.0
+- Complétée par : [0006](0006-control-protocol-without-shared-state.md)
 - Date : 2026-12-04
 
 ## Contexte
@@ -30,7 +31,7 @@ On applique directement le **plan B** de la spec, qui ne dépend d'aucun entitle
   « KeepAwake » de l'app ; `…deactivate` les retire.
 - Tests d'intégration : pose / relâche des assertions, idempotence, lecture par l'inspecteur, notifications Darwin.
 
-## Reste à vérifier à la main (checklist `docs/testing.md`)
+## À vérifier à la main avant chaque release (checklist `docs/testing.md`)
 
 - La commande apparaît dans « Modifier les commandes » et bascule l'état (signature ad hoc).
 - Le sandbox de l'extension autorise `notify_post` et `IOPMCopyAssertionsByProcess`. Les journaux

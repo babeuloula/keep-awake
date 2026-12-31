@@ -54,6 +54,18 @@ jobs:
       - name: Vérification du paquet
         run: scripts/verify-app.sh build/DerivedData/Build/Products/Release/KeepAwake.app
 
+  # Le menu développeur (KA-28) n'existe qu'en Debug : sans ce job, il ne serait jamais compilé en CI.
+  build-debug:
+    name: Build Debug
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Outils
+        run: brew install xcodegen
+      - name: Compilation Debug
+        run: make build CONFIG=Debug
+
   localization:
     name: Localisation
     runs-on: macos-26
