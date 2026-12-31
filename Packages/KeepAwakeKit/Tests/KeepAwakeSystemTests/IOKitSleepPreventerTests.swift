@@ -70,6 +70,18 @@ struct IOKitSleepPreventerTests {
         #expect(inspector.hasAssertion(named: name) == false)
     }
 
+    @Test("Seules les assertions des processus donnés comptent (KA-46)")
+    func onlyGivenProcesses() throws {
+        let name = uniqueName()
+        let preventer = IOKitSleepPreventer(name: name)
+        defer { preventer.release() }
+        try preventer.activate()
+
+        #expect(inspector.hasAssertion(named: name, inProcesses: [getpid()]) == true)
+        #expect(inspector.hasAssertion(named: name, inProcesses: [1]) == false)
+        #expect(inspector.hasAssertion(named: name, inProcesses: []) == false)
+    }
+
     private func assertionCount(named name: String) -> Int {
         IOKitSleepPreventer.assertionTypes.filter { inspector.hasAssertion(named: name, ofAnyType: [$0]) == true }.count
     }

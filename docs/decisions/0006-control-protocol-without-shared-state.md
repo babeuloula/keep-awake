@@ -3,6 +3,7 @@
 - Statut : acceptée
 - Date : 2026-12-04
 - Complète : [0002](0002-control-communication-without-app-group.md)
+- Complétée par : [0010](0010-control-scoped-to-user.md)
 
 ## Contexte
 

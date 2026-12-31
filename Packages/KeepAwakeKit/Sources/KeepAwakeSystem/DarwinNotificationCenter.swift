@@ -10,9 +10,9 @@ public enum DarwinNotificationCenter {
         notify_post(name)
     }
 
-    /// Publie la demande de la commande.
-    public static func post(_ request: ControlRequest) {
-        post(request.notificationName)
+    /// Publie la demande de la commande à l'agent de l'utilisateur `userID`.
+    public static func post(_ request: ControlRequest, userID: uid_t) {
+        post(request.notificationName(userID: userID))
     }
 }
 
@@ -28,6 +28,17 @@ public final class DarwinNotificationObserver: Sendable {
         let status = notify_register_dispatch(name, &token, queue) { _ in handler() }
         guard status == NOTIFY_STATUS_OK else { return nil }
         self.token = token
+    }
+
+    /// S'abonne à la demande `request` envoyée par la commande de l'utilisateur `userID` (l'utilisateur courant par
+    /// défaut).
+    public convenience init?(
+        request: ControlRequest,
+        userID: uid_t = getuid(),
+        queue: DispatchQueue = .main,
+        handler: @escaping @Sendable () -> Void
+    ) {
+        self.init(name: request.notificationName(userID: userID), queue: queue, handler: handler)
     }
 
     deinit {

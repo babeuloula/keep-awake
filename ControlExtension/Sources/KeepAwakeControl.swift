@@ -45,14 +45,18 @@ struct KeepAwakeControlValue {
     let duration: ControlDurationOption
 }
 
-/// Fournit l'état de la commande : actif si une assertion « KeepAwake » existe sur le système.
+/// Fournit l'état de la commande : actif si l'agent de l'utilisateur détient une assertion « KeepAwake ». Celles des
+/// autres comptes ouverts sur le Mac sont ignorées (ADR 0010).
 struct KeepAwakeValueProvider: AppIntentControlValueProvider {
     func previewValue(configuration: KeepAwakeControlConfiguration) -> KeepAwakeControlValue {
         KeepAwakeControlValue(isOn: false, duration: configuration.duration)
     }
 
     func currentValue(configuration: KeepAwakeControlConfiguration) async throws -> KeepAwakeControlValue {
-        let isActive = IOKitAssertionInspector().hasAssertion(named: AppIdentifiers.assertionName)
+        let isActive = IOKitAssertionInspector().hasAssertion(
+            named: AppIdentifiers.assertionName,
+            inProcesses: WorkspaceAgentLauncher().agentProcessIdentifiers()
+        )
         ControlLog.logger.info("Lecture de l'état : \(String(describing: isActive), privacy: .public)")
         return KeepAwakeControlValue(isOn: isActive ?? false, duration: configuration.duration)
     }
