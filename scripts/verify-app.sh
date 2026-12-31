@@ -30,12 +30,11 @@ codesign --verify --deep --strict --verbose=2 "$APP" || fail "Signature invalide
 echo "✅ Signature valide"
 
 # L'extension WidgetKit doit être sandboxée, sinon le système refuse de la charger.
-codesign -d --entitlements - --xml "$APPEX" 2>/dev/null | grep -q "com.apple.security.app-sandbox" \
-    || fail "L'extension n'a pas l'entitlement app-sandbox"
+entitlements="$(codesign -d --entitlements - --xml "$APPEX" 2>/dev/null || true)"
+[[ "$entitlements" == *com.apple.security.app-sandbox* ]] || fail "L'extension n'a pas l'entitlement app-sandbox"
 echo "✅ Extension sandboxée"
 
 # Le menu développeur (KA-28) ne doit jamais être compilé dans une build distribuée.
-if [[ "${ALLOW_DEBUG_MENU:-0}" != "1" ]] && strings -a "$APP/Contents/MacOS/KeepAwake" | grep -q "DeveloperMenu"; then
-    fail "Le menu développeur est présent dans la build"
+if [[ "${ALLOW_DEBUG_MENU:-0}" != "1" ]]; then
+    "$(dirname "$0")/check-no-debug-menu.sh" "$APP/Contents/MacOS/"*
 fi
-echo "✅ Pas de menu développeur"
