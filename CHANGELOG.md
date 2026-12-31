@@ -3,6 +3,29 @@
 All notable changes to KeepAwake. This file is generated from the commit history by the release workflow
 (`scripts/generate-changelog.sh`): do not edit it by hand. Versions follow [SemVer](https://semver.org).
 
+## [1.0.0](https://github.com/babeuloula/keep-awake/releases/tag/v1.0.0) - 2026-12-31
+
+### Bug fixes
+
+- never wait indefinitely when quitting (KA-48) ([#49](https://github.com/babeuloula/keep-awake/pull/49))
+- keep the menu bar icon visible after a failed activation (KA-47) ([#48](https://github.com/babeuloula/keep-awake/pull/48))
+- limit the control to the current user's session (KA-46) ([#47](https://github.com/babeuloula/keep-awake/pull/47))
+- apply low battery safeguard changes to the running session (KA-43) ([#44](https://github.com/babeuloula/keep-awake/pull/44))
+- show notifications while a KeepAwake window is in front (KA-42) ([#43](https://github.com/babeuloula/keep-awake/pull/43))
+- welcome window respects the launch at login choice (KA-38) ([#39](https://github.com/babeuloula/keep-awake/pull/39))
+
+### Documentation
+
+- GPL-3.0 license (KA-41) ([#42](https://github.com/babeuloula/keep-awake/pull/42))
+- add Control Center screenshot and drop the development notice in the READMEs ([#38](https://github.com/babeuloula/keep-awake/pull/38))
+
+### Maintenance
+
+- compile Debug in CI, least-privilege release jobs, docs upkeep (KA-45) ([#46](https://github.com/babeuloula/keep-awake/pull/46))
+- refresh the time left only during timed sessions (KA-44) ([#45](https://github.com/babeuloula/keep-awake/pull/45))
+- make the developer menu check actually detect it (KA-40) ([#41](https://github.com/babeuloula/keep-awake/pull/41))
+- keep beta versions off the Homebrew tap (KA-39) ([#40](https://github.com/babeuloula/keep-awake/pull/40))
+
 ## [0.1.0](https://github.com/babeuloula/keep-awake/releases/tag/v0.1.0) - 2026-12-05
 
 ### Features
