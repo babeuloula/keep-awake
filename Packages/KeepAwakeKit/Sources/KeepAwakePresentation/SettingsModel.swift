@@ -19,18 +19,22 @@ public final class SettingsModel {
     @ObservationIgnored private let loginItems: any LoginItemManager
     @ObservationIgnored private let powerSource: any PowerSourceMonitor
     @ObservationIgnored private let notifier: any Notifier
+    @ObservationIgnored private let onLowBatteryGuardChanged: @MainActor () async -> Void
 
-    /// Crée le modèle.
+    /// Crée le modèle. `onLowBatteryGuardChanged` est appelé après chaque réglage du garde-fou batterie, pour
+    /// l'appliquer tout de suite à la session en cours (KA-43).
     public init(
         store: any SettingsStore,
         loginItems: any LoginItemManager,
         powerSource: any PowerSourceMonitor,
-        notifier: any Notifier
+        notifier: any Notifier,
+        onLowBatteryGuardChanged: @escaping @MainActor () async -> Void = {}
     ) {
         self.store = store
         self.loginItems = loginItems
         self.powerSource = powerSource
         self.notifier = notifier
+        self.onLowBatteryGuardChanged = onLowBatteryGuardChanged
         settings = store.load()
         loginItemStatus = loginItems.status
         isLowBatteryGuardAvailable = LowBatteryGuard.isAvailable(for: powerSource.currentState())
@@ -69,12 +73,15 @@ public final class SettingsModel {
     /// Active ou désactive le garde-fou batterie.
     public func setLowBatteryGuardEnabled(_ enabled: Bool) async {
         update { $0.lowBatteryGuardEnabled = enabled }
+        // Avant la demande d'autorisation, qui attend la réponse de l'utilisateur.
+        await onLowBatteryGuardChanged()
         await requestNotificationAuthorizationIfGuardEnabled(enabled)
     }
 
     /// Règle le seuil du garde-fou batterie (ramené dans 5…50 %).
-    public func setLowBatteryThreshold(_ threshold: Int) {
+    public func setLowBatteryThreshold(_ threshold: Int) async {
         update { $0.lowBatteryThreshold = threshold }
+        await onLowBatteryGuardChanged()
     }
 
     /// Active ou désactive le garde-fou verrouillage.

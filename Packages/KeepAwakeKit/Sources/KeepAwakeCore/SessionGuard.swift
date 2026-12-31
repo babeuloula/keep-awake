@@ -6,7 +6,8 @@ public protocol SessionGuard: Sendable {
     /// Flux des raisons d'arrêter la session, émises au fil des événements observés.
     func stopReasons() -> AsyncStream<StopReason>
 
-    /// Raison d'arrêter immédiatement une session qui démarre, `nil` si rien ne s'y oppose.
+    /// Raison d'arrêter immédiatement une session qui démarre, `nil` si rien ne s'y oppose. Relue aussi quand un
+    /// réglage du garde-fou change (``SessionGuardian/reevaluate()``).
     func stopReasonAtSessionStart() -> StopReason?
 }
 
@@ -36,16 +37,26 @@ public actor SessionGuardian {
         }
         let states = await session.stateUpdates()
         tasks.append(
-            Task { [session, guards] in
+            Task {
                 var wasActive = false
                 for await state in states {
                     defer { wasActive = state.isActive }
                     guard state.isActive, !wasActive else { continue }
-                    if let reason = guards.lazy.compactMap({ $0.stopReasonAtSessionStart() }).first {
-                        await session.stop(reason)
-                    }
+                    await self.stopIfNeeded()
                 }
             })
+    }
+
+    /// Applique tout de suite les garde-fous à la session en cours, sans attendre leur prochain événement : à appeler
+    /// quand un de leurs réglages change (KA-43). Sans effet si aucune session n'est active.
+    public func reevaluate() async {
+        guard await session.state.isActive else { return }
+        await stopIfNeeded()
+    }
+
+    private func stopIfNeeded() async {
+        guard let reason = guards.lazy.compactMap({ $0.stopReasonAtSessionStart() }).first else { return }
+        await session.stop(reason)
     }
 
     /// Arrête l'observation.
